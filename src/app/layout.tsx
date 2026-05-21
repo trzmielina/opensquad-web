@@ -8,8 +8,8 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "OpenSquad Web Platform",
-  description: "AI Agent Squads for your business - Dashboard",
+  title: "GH Squads — Plataforma de Inteligência Criativa",
+  description: "Squads de IA para agências criativas de alta performance",
 };
 
 export default function RootLayout({
@@ -18,11 +18,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="pt-BR" className="dark">
       <body
-        className={`${outfit.variable} antialiased min-h-screen bg-white text-gray-900`}
+        className={`${outfit.variable} antialiased min-h-screen bg-[#050505] text-gray-100`}
       >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-100/50 via-white to-white -z-10" />
         {children}
       </body>
     </html>

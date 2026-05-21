@@ -1,139 +1,290 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Terminal, Bot, Settings, LogOut, Database, Plus, BookOpen } from "lucide-react";
+import {
+  Terminal, Briefcase, Sparkles, BookOpen,
+  Activity, Clock, Zap, Users,
+  ArrowRight, ChevronRight,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
-import { SquadTerminal } from "@/components/SquadTerminal";
-import { CreateSquad } from "@/components/CreateSquad";
-import { MyAgents } from "@/components/MyAgents";
-import { MemoryRag } from "@/components/MemoryRag";
-import { SkillsCatalog } from "@/components/SkillsCatalog";
-import { SettingsConfig } from "@/components/SettingsConfig";
+import { createClient } from "@/utils/supabase/client";
+import { GHSidebar, GHTopBar, StatCard } from "@/components/GHLayout";
+
+interface DashboardStats {
+  totalClients: number;
+  totalSquads: number;
+  totalAgents: number;
+  executionsToday: number;
+  tokensUsed: number;
+  recentExecutions: Array<{
+    id: string;
+    squad_name: string;
+    client_name: string;
+    model: string;
+    status: string;
+    created_at: string;
+  }>;
+  topClients: Array<{ name: string; count: number }>;
+}
+
+const MODES = [
+  { id: "redator", label: "Redator", icon: "✍️", color: "from-amber-500/20 to-orange-500/20 border-amber-500/20", href: "/squads?mode=redator" },
+  { id: "seo", label: "SEO", icon: "🔍", color: "from-green-500/20 to-emerald-500/20 border-green-500/20", href: "/squads?mode=seo" },
+  { id: "social", label: "Social Media", icon: "📱", color: "from-pink-500/20 to-rose-500/20 border-pink-500/20", href: "/squads?mode=social" },
+  { id: "copy", label: "Copywriter", icon: "📣", color: "from-violet-500/20 to-purple-500/20 border-violet-500/20", href: "/squads?mode=copy" },
+  { id: "designer", label: "Designer", icon: "🎨", color: "from-blue-500/20 to-cyan-500/20 border-blue-500/20", href: "/squads?mode=designer" },
+  { id: "analytics", label: "Analytics", icon: "📊", color: "from-indigo-500/20 to-blue-500/20 border-indigo-500/20", href: "/squads?mode=analytics" },
+];
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState("executar");
+  const supabase = createClient();
+  const [user, setUser] = useState({ name: "Usuário", email: "", role: "member" });
+  const [stats, setStats] = useState<DashboardStats>({
+    totalClients: 0,
+    totalSquads: 0,
+    totalAgents: 0,
+    executionsToday: 0,
+    tokensUsed: 0,
+    recentExecutions: [],
+    topClients: [],
+  });
+  const [loading, setLoading] = useState(true);
 
-  const handleLogout = () => {
+  const loadData = useCallback(async () => {
+    try {
+      const { data: { user: authUser } } = await supabase.auth.getUser();
+      if (!authUser) return;
+
+      // Carregar perfil
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", authUser.id)
+        .single();
+
+      if (profile) {
+        setUser({
+          name: profile.full_name || authUser.email?.split("@")[0] || "Usuário",
+          email: authUser.email || "",
+          role: profile.role || "member",
+        });
+      }
+
+      // Carregar stats em paralelo
+      const [clientsRes, squadsRes, agentsRes, execRes] = await Promise.all([
+        supabase.from("clients").select("id, name", { count: "exact" }),
+        supabase.from("squads").select("id", { count: "exact" }),
+        supabase.from("agents").select("id", { count: "exact" }),
+        supabase
+          .from("execution_history")
+          .select("id, model, status, tokens_used, created_at, squad_id, client_id")
+          .order("created_at", { ascending: false })
+          .limit(10),
+      ]);
+
+      // Today's executions
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayExecs = execRes.data?.filter(
+        (e) => new Date(e.created_at) >= today
+      ) || [];
+
+      const totalTokens = execRes.data?.reduce((sum, e) => sum + (e.tokens_used || 0), 0) || 0;
+
+      setStats({
+        totalClients: clientsRes.count || 0,
+        totalSquads: squadsRes.count || 0,
+        totalAgents: agentsRes.count || 0,
+        executionsToday: todayExecs.length,
+        tokensUsed: totalTokens,
+        recentExecutions: [],
+        topClients: (clientsRes.data || []).slice(0, 5).map((c) => ({
+          name: c.name,
+          count: 0,
+        })),
+      });
+    } catch (err) {
+      console.error("Erro ao carregar dashboard:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [supabase]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     router.push("/login");
   };
 
-  const menuItems = [
-    { id: "executar", icon: Terminal, label: "Executar Squad" },
-    { id: "criar", icon: Plus, label: "Criar Squad" },
-    { id: "agentes", icon: Bot, label: "Meus Agentes" },
-    { id: "memoria", icon: Database, label: "Memória / RAG" },
-    { id: "skills", icon: BookOpen, label: "Catálogo de Skills" },
-    { id: "config", icon: Settings, label: "Configurações" },
+  const statCards = [
+    { label: "Clientes Ativos", value: stats.totalClients, icon: Briefcase, color: "bg-blue-500/10 text-blue-400", trend: undefined },
+    { label: "Squads Criados", value: stats.totalSquads, icon: Terminal, color: "bg-violet-500/10 text-violet-400", trend: undefined },
+    { label: "Agentes IA", value: stats.totalAgents, icon: Sparkles, color: "bg-amber-500/10 text-amber-400", trend: undefined },
+    { label: "Execuções Hoje", value: stats.executionsToday, icon: Zap, color: "bg-emerald-500/10 text-emerald-400", trend: undefined },
   ];
 
   return (
-    <div className="min-h-screen flex bg-white">
-      {/* Sidebar */}
-      <motion.aside
-        initial={{ x: -250 }}
-        animate={{ x: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="w-64 border-r border-gray-200 bg-white/50 backdrop-blur-xl flex flex-col"
-      >
-        <div className="p-6 border-b border-gray-100 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
-            <Terminal className="w-5 h-5 text-white" />
-          </div>
-          <span className="font-bold text-lg tracking-wide text-gray-900">OpenSquad</span>
-        </div>
+    <div className="flex h-screen bg-[#050505] overflow-hidden">
+      <GHSidebar user={user} onLogout={handleLogout} />
 
-        <nav className="flex-1 py-6 px-3 space-y-2">
-          <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4 px-3">
-            Menu Principal
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <GHTopBar
+          title="Dashboard"
+          subtitle={`Bem-vindo de volta, ${user.name.split(" ")[0]}`}
+          action={{ label: "Novo Squad", onClick: () => router.push("/squads/novo") }}
+        />
+
+        <main className="flex-1 overflow-y-auto p-8">
+          {/* Stat Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            {statCards.map((card, i) => (
+              <motion.div
+                key={card.label}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.07 }}
+              >
+                <StatCard {...card} loading={loading} />
+              </motion.div>
+            ))}
           </div>
-          {menuItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 ${
-                activeTab === item.id
-                  ? "bg-blue-50 text-blue-600 border border-blue-200"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-100 border border-transparent"
-              }`}
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Modos de Execução */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="lg:col-span-2 bg-white/3 border border-white/5 rounded-2xl p-6"
             >
-              <item.icon className={`w-5 h-5 ${activeTab === item.id ? "text-blue-600" : ""}`} />
-              <span className="font-medium text-sm">{item.label}</span>
-            </button>
-          ))}
-        </nav>
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <h2 className="text-sm font-semibold text-white">Acesso Rápido</h2>
+                  <p className="text-xs text-gray-500 mt-0.5">Acione um squad por especialidade</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                {MODES.map((mode, i) => (
+                  <motion.button
+                    key={mode.id}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.35 + i * 0.05 }}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => router.push(mode.href)}
+                    className={`flex flex-col items-center gap-2 p-4 rounded-xl bg-gradient-to-br border transition-colors hover:brightness-110 ${mode.color}`}
+                  >
+                    <span className="text-2xl">{mode.icon}</span>
+                    <span className="text-xs font-medium text-gray-300">{mode.label}</span>
+                  </motion.button>
+                ))}
+              </div>
 
-        <div className="p-4 border-t border-white/5">
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all duration-200"
-          >
-            <LogOut className="w-5 h-5" />
-            <span className="font-medium text-sm">Sair</span>
-          </button>
-        </div>
-      </motion.aside>
+              {/* CTA Terminal */}
+              <motion.button
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                onClick={() => router.push("/squads")}
+                className="mt-4 w-full flex items-center justify-between px-4 py-3 bg-blue-600/10 border border-blue-500/20 rounded-xl hover:bg-blue-600/15 transition-colors group"
+              >
+                <div className="flex items-center gap-3">
+                  <Terminal className="w-4 h-4 text-blue-400" />
+                  <div className="text-left">
+                    <p className="text-sm font-medium text-blue-300">Terminal Avançado</p>
+                    <p className="text-xs text-gray-500">Acesse todos os squads e execute com contexto de cliente</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-blue-400 group-hover:translate-x-1 transition-transform" />
+              </motion.button>
+            </motion.div>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
-        <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-blue-100/50 rounded-full blur-[150px] pointer-events-none" />
-        
-        {/* Top Header */}
-        <header className="h-16 border-b border-gray-200 flex items-center justify-between px-8 bg-white/20 backdrop-blur-md z-10">
-          <h2 className="text-xl font-semibold text-gray-900">{menuItems.find(m => m.id === activeTab)?.label || "Dashboard"}</h2>
-          <div className="flex items-center gap-4">
-            <div className="px-3 py-1 rounded-full bg-green-100 border border-green-200 text-green-700 text-xs font-medium flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-              Sistema Online
-            </div>
+            {/* Painel Lateral */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="flex flex-col gap-4"
+            >
+              {/* Clientes recentes */}
+              <div className="flex-1 bg-white/3 border border-white/5 rounded-2xl p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-sm font-semibold text-white">Clientes</h2>
+                  <button
+                    onClick={() => router.push("/clientes")}
+                    className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                  >
+                    Ver todos <ChevronRight className="w-3 h-3" />
+                  </button>
+                </div>
+                {loading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="h-10 bg-white/5 rounded-lg animate-pulse" />
+                    ))}
+                  </div>
+                ) : stats.totalClients === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-8 text-center">
+                    <Briefcase className="w-8 h-8 text-gray-700 mb-2" />
+                    <p className="text-xs text-gray-600">Nenhum cliente cadastrado</p>
+                    <button
+                      onClick={() => router.push("/clientes/novo")}
+                      className="mt-3 text-xs text-blue-400 hover:text-blue-300"
+                    >
+                      + Adicionar primeiro cliente
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {stats.topClients.map((client, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
+                        onClick={() => router.push("/clientes")}
+                      >
+                        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500/30 to-violet-500/30 flex items-center justify-center text-xs font-bold text-blue-300">
+                          {client.name.charAt(0)}
+                        </div>
+                        <p className="text-sm text-gray-300 flex-1 truncate">{client.name}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Status do sistema */}
+              <div className="bg-white/3 border border-white/5 rounded-2xl p-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <Activity className="w-4 h-4 text-gray-500" />
+                  <h2 className="text-sm font-semibold text-white">Sistema</h2>
+                </div>
+                <div className="space-y-2">
+                  {[
+                    { label: "Gemini Flash", status: "online" },
+                    { label: "GPT-4o", status: "online" },
+                    { label: "Claude", status: "online" },
+                    { label: "Supabase DB", status: "online" },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-center justify-between">
+                      <span className="text-xs text-gray-500">{item.label}</span>
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="text-xs text-emerald-500">online</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
           </div>
-        </header>
-
-        {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-8 relative z-10 flex flex-col">
-          {activeTab === "executar" && (
-            <>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.5 }}
-                className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"
-              >
-                {/* Stat Cards */}
-                <div className="bg-white p-6 border border-gray-200 shadow-sm rounded-xl border-t-4 border-t-blue-500">
-                  <h3 className="text-gray-500 text-sm font-medium mb-2">Squads Ativos</h3>
-                  <p className="text-3xl font-bold text-gray-900">4</p>
-                </div>
-                <div className="bg-white p-6 border border-gray-200 shadow-sm rounded-xl border-t-4 border-t-purple-500">
-                  <h3 className="text-gray-500 text-sm font-medium mb-2">Execuções Hoje</h3>
-                  <p className="text-3xl font-bold text-gray-900">12</p>
-                </div>
-                <div className="bg-white p-6 border border-gray-200 shadow-sm rounded-xl border-t-4 border-t-emerald-500">
-                  <h3 className="text-gray-500 text-sm font-medium mb-2">Tokens Consumidos</h3>
-                  <p className="text-3xl font-bold text-gray-900">14.5k</p>
-                </div>
-              </motion.div>
-
-              {/* Main Action Area: Terminal */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.5 }}
-                className="flex-1 flex flex-col min-h-0"
-              >
-                <SquadTerminal />
-              </motion.div>
-            </>
-          )}
-
-          {activeTab === "criar" && <CreateSquad />}
-          {activeTab === "agentes" && <MyAgents />}
-          {activeTab === "memoria" && <MemoryRag />}
-          {activeTab === "skills" && <SkillsCatalog />}
-          {activeTab === "config" && <SettingsConfig />}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

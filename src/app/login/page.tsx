@@ -1,151 +1,193 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { User, Lock, ArrowRight, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
-export default function LoginPage() {
-  const [email, setEmail] = useState("admin@opensquad.com");
-  const [password, setPassword] = useState("Sempreusaressasenha@2026");
+function GoogleIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <path d="M19.6 10.23c0-.68-.06-1.36-.18-2H10v3.79h5.41a4.62 4.62 0 01-2 3.03v2.51h3.22c1.89-1.74 2.97-4.3 2.97-7.33z" fill="#4285F4"/>
+      <path d="M10 20c2.7 0 4.97-.9 6.63-2.44l-3.22-2.51c-.9.6-2.04.95-3.41.95-2.62 0-4.84-1.77-5.63-4.14H1.07v2.6A10 10 0 0010 20z" fill="#34A853"/>
+      <path d="M4.37 11.86A6 6 0 014.1 10c0-.65.11-1.28.27-1.86V5.54H1.07A10 10 0 000 10c0 1.61.39 3.14 1.07 4.46l3.3-2.6z" fill="#FBBC05"/>
+      <path d="M10 3.96c1.47 0 2.8.51 3.84 1.5l2.87-2.87C14.96.9 12.7 0 10 0A10 10 0 001.07 5.54l3.3 2.6C5.16 5.73 7.38 3.96 10 3.96z" fill="#EA4335"/>
+    </svg>
+  );
+}
+
+function LoginContent() {
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
+  const hasError = searchParams.get("error");
 
   const supabase = createClient();
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGoogleLogin = async () => {
     setIsLoading(true);
-    
-    // Tentar login
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?redirectTo=${redirectTo}`,
+        queryParams: {
+          access_type: "offline",
+          prompt: "consent",
+        },
+      },
     });
-
-    if (error) {
-      // Se não existe, tenta criar a conta (útil para ambiente de dev)
-      if (error.message.includes("Invalid login credentials")) {
-        const { error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-        });
-        
-        if (signUpError) {
-          alert("Erro ao criar conta: " + signUpError.message);
-          setIsLoading(false);
-          return;
-        }
-        // Cadastro com sucesso, redireciona
-        router.push("/dashboard");
-      } else {
-        alert("Erro no login: " + error.message);
-        setIsLoading(false);
-      }
-    } else {
-      // Login com sucesso
-      router.push("/dashboard");
-    }
+    // Não precisa de setIsLoading(false) — a página vai redirecionar
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden">
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden bg-[#050505]">
+      {/* Background orbs animados */}
+      <motion.div
+        animate={{ scale: [1, 1.15, 1], opacity: [0.15, 0.25, 0.15] }}
+        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-[-15%] left-[-15%] w-[50%] h-[50%] bg-blue-600 rounded-full blur-[140px] pointer-events-none"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.2, 0.1] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        className="absolute bottom-[-10%] right-[-10%] w-[45%] h-[45%] bg-violet-600 rounded-full blur-[140px] pointer-events-none"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.1, 1], opacity: [0.08, 0.15, 0.08] }}
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 4 }}
+        className="absolute top-[40%] left-[40%] w-[30%] h-[30%] bg-cyan-500 rounded-full blur-[120px] pointer-events-none"
+      />
+
+      {/* Grid pattern sutil */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.03]"
+        style={{
+          backgroundImage: `linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)`,
+          backgroundSize: "40px 40px",
+        }}
+      />
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="w-full max-w-md px-4 z-10"
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        className="w-full max-w-md px-6 z-10"
       >
+        {/* Logo e título */}
         <div className="text-center mb-10">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="inline-flex items-center justify-center p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 mb-6"
+            transition={{ delay: 0.2, duration: 0.6, type: "spring" }}
+            className="inline-flex items-center justify-center mb-6"
           >
-            <ShieldCheck className="w-8 h-8 text-blue-400" />
+            <div className="relative">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center shadow-2xl shadow-blue-500/30">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                  <path d="M6 8h8v8H6zM18 8h8v8h-8zM6 20h8v4H6zM18 20h8v4h-8z" fill="white" fillOpacity="0.9"/>
+                  <path d="M10 12l6 4-6 4" fill="none" stroke="white" strokeWidth="1.5" strokeOpacity="0.6"/>
+                </svg>
+              </div>
+              <div className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 blur-md opacity-40" />
+            </div>
           </motion.div>
-          <h1 className="text-4xl font-bold tracking-tight text-glow mb-3">
-            OpenSquad Web
-          </h1>
-          <p className="text-gray-400">
-            Acesse seus ecossistemas de IA e gerencie seus agentes.
-          </p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35, duration: 0.5 }}
+          >
+            <h1 className="text-3xl font-bold text-white tracking-tight mb-2">
+              GH Squads
+            </h1>
+            <p className="text-gray-400 text-sm leading-relaxed">
+              Plataforma de Inteligência Criativa
+              <br />
+              para squads de alta performance
+            </p>
+          </motion.div>
         </div>
 
+        {/* Card de login */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          className="glass-card p-8 shadow-2xl relative"
+          transition={{ delay: 0.45, duration: 0.5 }}
+          className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-2xl p-8 shadow-2xl"
         >
-          {/* Subtle gradient border effect */}
-          <div className="absolute inset-0 rounded-2xl border border-transparent bg-[linear-gradient(135deg,rgba(255,255,255,0.1),transparent)] [mask-image:linear-gradient(black,black),linear-gradient(black,black)] pointer-events-none" />
-
-          <form onSubmit={handleLogin} className="space-y-6 relative z-10">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300 ml-1">E-mail</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-gray-500" />
-                </div>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all duration-300"
-                  placeholder="admin@gh.com"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300 ml-1">Senha</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-500" />
-                </div>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all duration-300"
-                  placeholder="••••••••"
-                  required
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full relative group overflow-hidden rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition-all hover:bg-blue-500 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+          {hasError && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              className="mb-6 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center"
             >
-              <span className="absolute right-0 -mt-12 h-32 w-8 translate-x-12 rotate-12 bg-white opacity-10 transition-all duration-1000 ease-out group-hover:-translate-x-40"></span>
-              <span className="flex items-center justify-center gap-2">
-                {isLoading ? (
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                    className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
-                  />
-                ) : (
-                  <>
-                    Acessar Ecossistema
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-              </span>
-            </button>
-          </form>
+              Erro ao autenticar. Tente novamente.
+            </motion.div>
+          )}
+
+          <p className="text-center text-gray-400 text-sm mb-6">
+            Acesse com sua conta Google corporativa
+          </p>
+
+          <motion.button
+            onClick={handleGoogleLogin}
+            disabled={isLoading}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="w-full flex items-center justify-center gap-3 px-5 py-3.5 bg-white text-gray-900 font-semibold rounded-xl hover:bg-gray-50 transition-all duration-200 shadow-lg shadow-black/20 disabled:opacity-70 disabled:cursor-not-allowed"
+          >
+            {isLoading ? (
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
+                className="w-5 h-5 border-2 border-gray-300 border-t-gray-700 rounded-full"
+              />
+            ) : (
+              <GoogleIcon />
+            )}
+            <span>{isLoading ? "Autenticando..." : "Continuar com Google"}</span>
+          </motion.button>
+
+          <div className="mt-6 pt-6 border-t border-white/5">
+            <p className="text-center text-gray-600 text-xs">
+              Acesso restrito a colaboradores da GH
+              <br />
+              <span className="text-gray-700">Dúvidas? Entre em contato com o admin.</span>
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Badges de features */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.7, duration: 0.5 }}
+          className="flex items-center justify-center gap-4 mt-8"
+        >
+          {["Multi-cliente", "IA Integrada", "Memória Persistente"].map((feat) => (
+            <span
+              key={feat}
+              className="text-xs text-gray-600 flex items-center gap-1.5"
+            >
+              <span className="w-1 h-1 rounded-full bg-blue-500" />
+              {feat}
+            </span>
+          ))}
         </motion.div>
       </motion.div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-[#050505]">
+        <div className="w-8 h-8 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
+      </div>
+    }>
+      <LoginContent />
+    </Suspense>
   );
 }
