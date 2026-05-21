@@ -21,7 +21,8 @@ const navGroups = [
   {
     label: "Operação",
     items: [
-      { id: "squads", href: "/squads", icon: Terminal, label: "Squads" },
+      { id: "squads-gestao", href: "/squads/gestao", icon: Users, label: "Gestão de Squads" },
+      { id: "squads-terminal", href: "/squads", icon: Terminal, label: "Terminal IA" },
       { id: "agentes", href: "/agentes", icon: Sparkles, label: "Agentes IA" },
       { id: "skills", href: "/skills", icon: BookOpen, label: "Skills" },
       { id: "biblioteca", href: "/biblioteca", icon: BarChart2, label: "Biblioteca" },

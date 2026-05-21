@@ -177,7 +177,7 @@ export default function DashboardPage() {
         <GHTopBar
           title="Dashboard"
           subtitle={`Bem-vindo de volta, ${user.name.split(" ")[0]}`}
-          action={{ label: "Novo Squad", onClick: () => router.push("/squads/novo") }}
+          action={{ label: "Novo Squad", onClick: () => router.push("/squads/gestao") }}
         />
 
         <main className="flex-1 overflow-y-auto p-8">

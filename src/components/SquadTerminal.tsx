@@ -405,7 +405,8 @@ Instruções: \${sa.agents?.system_prompt || ""}
     onError: (e) => {
       console.error("Erro no chat:", e);
       alert("Ocorreu um erro: " + e.message);
-    }
+    },
+    maxSteps: 5,
   });
 
   const isLoading = status === 'submitted' || status === 'streaming';

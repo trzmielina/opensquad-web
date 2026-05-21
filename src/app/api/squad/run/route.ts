@@ -3,6 +3,7 @@ import { google as googleApis } from "googleapis";
 import { google } from "@ai-sdk/google";
 import { openai } from "@ai-sdk/openai";
 import { anthropic } from "@ai-sdk/anthropic";
+import { z } from "zod";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -99,14 +100,13 @@ Squad em execução: ${squadName || "GH Squads Motor Principal"}`;
       system: systemPrompt,
       messages: coreMessages,
       temperature: 0.7,
-      maxSteps: 5, // Permitir múltiplos passos para o modelo usar ferramentas e depois responder
       tools: {
         gerar_imagem: tool({
           description: "Use esta ferramenta APENAS quando o usuário pedir explicitamente para CRIAR, GERAR ou DESENHAR uma imagem. Esta ferramenta acessa o motor Nano Banana (DALL-E 3) e retorna a URL da imagem gerada. Você deve então exibir a imagem para o usuário usando markdown: ![Descrição](url_retornada).",
-          parameters: require("zod").z.object({
-            prompt: require("zod").z.string().describe("Um prompt detalhado e descritivo em inglês para a geração da imagem."),
+          parameters: z.object({
+            prompt: z.string().describe("Um prompt detalhado e descritivo em inglês para a geração da imagem."),
           }),
-          execute: async ({ prompt }: { prompt: string }) => {
+          execute: async (args: { prompt: string }) => {
             try {
               const res = await fetch("https://api.openai.com/v1/images/generations", {
                 method: "POST",

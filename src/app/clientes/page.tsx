@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import {
   Briefcase, Plus, Search, Globe, Building2,
   CheckCircle, PauseCircle, Archive, ChevronRight,
-  TrendingUp, Users
+  TrendingUp, Users, Trash2, Power
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
@@ -33,7 +33,7 @@ const INDUSTRIES = [
   "Imobiliário", "Alimentação", "Moda", "Indústria", "Serviços", "Outros"
 ];
 
-function ClientCard({ client, onClick }: { client: Client; onClick: () => void }) {
+function ClientCard({ client, onClick, onToggle, onDelete }: { client: Client; onClick: () => void; onToggle: (id: string, currentStatus: "active" | "paused" | "archived") => void; onDelete: (id: string) => void; }) {
   const status = STATUS_CONFIG[client.status];
   const initials = client.name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   const bgColor = client.primary_color || "#3b82f6";
@@ -56,10 +56,26 @@ function ClientCard({ client, onClick }: { client: Client; onClick: () => void }
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center justify-between gap-2 mb-1">
             <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
               {client.name}
             </h3>
+            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button 
+                onClick={(e) => { e.stopPropagation(); onToggle(client.id, client.status); }}
+                className="p-1.5 text-muted hover:text-amber-400 hover:bg-amber-500/10 rounded-lg transition-colors"
+                title={client.status === 'active' ? "Pausar Cliente" : "Ativar Cliente"}
+              >
+                <Power className="w-4 h-4" />
+              </button>
+              <button 
+                onClick={(e) => { e.stopPropagation(); onDelete(client.id); }}
+                className="p-1.5 text-muted hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                title="Excluir"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
           </div>
           {client.industry && (
             <p className="text-xs text-muted flex items-center gap-1">
@@ -330,6 +346,18 @@ export default function ClientesPage() {
     router.push("/login");
   };
 
+  const handleDelete = async (id: string) => {
+    if (!confirm("Tem certeza que deseja excluir este cliente? Todos os squads vinculados a ele podem ser afetados.")) return;
+    await supabase.from("clients").delete().eq("id", id);
+    loadClients();
+  };
+
+  const handleToggleStatus = async (id: string, currentStatus: "active" | "paused" | "archived") => {
+    const newStatus = currentStatus === "active" ? "paused" : "active";
+    await supabase.from("clients").update({ status: newStatus }).eq("id", id);
+    loadClients();
+  };
+
   const filtered = clients
     .filter((c) => filterStatus === "all" || c.status === filterStatus)
     .filter((c) => !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.industry?.toLowerCase().includes(search.toLowerCase()));
@@ -469,6 +497,8 @@ export default function ClientesPage() {
                       key={client.id}
                       client={client}
                       onClick={() => router.push(`/clientes/${client.id}`)}
+                      onToggle={handleToggleStatus}
+                      onDelete={handleDelete}
                     />
                   ))}
                 </div>

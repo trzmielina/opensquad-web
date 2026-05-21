@@ -19,10 +19,13 @@ function GoogleIcon() {
 
 function LoginContent() {
   const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
   const org = searchParams.get("org");
   const hasError = searchParams.get("error");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const supabase = createClient();
 
@@ -43,6 +46,32 @@ function LoginContent() {
       },
     });
     // Não precisa de setIsLoading(false) — a página vai redirecionar
+  };
+
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setIsLoading(true);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      setErrorMsg(error.message);
+      setIsLoading(false);
+      return;
+    }
+
+    let callbackUrl = `/auth/callback?redirectTo=${redirectTo}`;
+    if (org) {
+      callbackUrl += `&org=${org}`;
+    }
+    
+    // Como o signInWithPassword não redireciona automaticamente como o OAuth,
+    // precisamos redirecionar manualmente para o callback
+    window.location.href = callbackUrl;
   };
 
   return (
@@ -121,22 +150,59 @@ function LoginContent() {
           transition={{ delay: 0.45, duration: 0.5 }}
           className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-2xl p-8 shadow-2xl"
         >
-          {hasError && (
+          {(hasError || errorMsg) && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               className="mb-6 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center"
             >
-              Erro ao autenticar. Tente novamente.
+              {errorMsg || "Erro ao autenticar. Tente novamente."}
             </motion.div>
           )}
 
-          <p className="text-center text-gray-400 text-sm mb-6">
+          <form onSubmit={handleEmailLogin} className="space-y-4 mb-6">
+            <div>
+              <input
+                type="email"
+                placeholder="E-mail (acesso MASTER)"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50 transition-colors"
+                required
+              />
+            </div>
+            <div>
+              <input
+                type="password"
+                placeholder="Senha"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50 transition-colors"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isLoading || (!email || !password)}
+              className="w-full flex items-center justify-center py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? "Autenticando..." : "Entrar com E-mail"}
+            </button>
+          </form>
+
+          <div className="flex items-center gap-3 mb-6">
+            <div className="h-px flex-1 bg-white/10"></div>
+            <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">Ou</span>
+            <div className="h-px flex-1 bg-white/10"></div>
+          </div>
+
+          <p className="text-center text-gray-400 text-sm mb-4">
             Acesse com sua conta Google corporativa
           </p>
 
           <motion.button
             onClick={handleGoogleLogin}
+            type="button"
             disabled={isLoading}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}

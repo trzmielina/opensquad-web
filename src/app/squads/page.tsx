@@ -646,6 +646,7 @@ function SquadsContent() {
       },
     }),
     onError: (e) => console.error("Erro no chat:", e),
+    maxSteps: 5,
   });
 
   const isLoading = status === "submitted" || status === "streaming";
