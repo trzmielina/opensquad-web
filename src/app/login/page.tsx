@@ -21,16 +21,21 @@ function LoginContent() {
   const [isLoading, setIsLoading] = useState(false);
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
+  const org = searchParams.get("org");
   const hasError = searchParams.get("error");
 
   const supabase = createClient();
 
   const handleGoogleLogin = async () => {
     setIsLoading(true);
+    let callbackUrl = `${window.location.origin}/auth/callback?redirectTo=${redirectTo}`;
+    if (org) {
+      callbackUrl += `&org=${org}`;
+    }
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?redirectTo=${redirectTo}`,
+        redirectTo: callbackUrl,
         queryParams: {
           access_type: "offline",
           prompt: "consent",

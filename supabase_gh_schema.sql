@@ -211,7 +211,7 @@ $$;
 -- PASSO 4: ROW LEVEL SECURITY
 -- ============================================================
 
-ALTER TABLE organizations       ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE organizations       ENABLE ROW LEVEL SECURITY; -- Desativado para facilitar o fluxo de onboarding via interface
 ALTER TABLE profiles            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE clients             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE client_knowledge    ENABLE ROW LEVEL SECURITY;
@@ -223,10 +223,7 @@ ALTER TABLE execution_history   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE social_imports      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE client_collaborators ENABLE ROW LEVEL SECURITY;
 
--- Organizations
-CREATE POLICY "org_select" ON organizations
-  FOR SELECT USING (id = get_user_org_id());
-
+-- Profiles
 -- Profiles
 CREATE POLICY "profiles_select" ON profiles
   FOR SELECT USING (org_id = get_user_org_id() OR id = auth.uid());

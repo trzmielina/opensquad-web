@@ -69,6 +69,7 @@ function SquadsContent() {
   const [selectedMode, setSelectedMode] = useState(searchParams.get("mode") || "geral");
   const [selectedModel, setSelectedModel] = useState("gemini-2.5-flash");
   const [clientKnowledge, setClientKnowledge] = useState<KnowledgeItem[]>([]);
+  const [clientSocialImports, setClientSocialImports] = useState<any[]>([]);
   const [input, setInput] = useState("");
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [showModePanel, setShowModePanel] = useState(false);
@@ -98,17 +99,30 @@ function SquadsContent() {
     loadAll();
   }, []);
 
-  // Carregar knowledge do cliente selecionado
+  // Carregar knowledge e redes sociais do cliente selecionado
   useEffect(() => {
-    if (!selectedClientId) { setClientKnowledge([]); return; }
-    const loadKnowledge = async () => {
-      const { data } = await supabase
-        .from("client_knowledge")
-        .select("type, title, content")
-        .eq("client_id", selectedClientId);
-      setClientKnowledge(data || []);
+    if (!selectedClientId) {
+      setClientKnowledge([]);
+      setClientSocialImports([]);
+      return;
+    }
+    const loadClientData = async () => {
+      const [knowledgeRes, socialRes] = await Promise.all([
+        supabase
+          .from("client_knowledge")
+          .select("type, title, content")
+          .eq("client_id", selectedClientId),
+        supabase
+          .from("social_imports")
+          .select("platform, raw_data, processed_at")
+          .eq("client_id", selectedClientId)
+          .order("processed_at", { ascending: false })
+      ]);
+      
+      setClientKnowledge(knowledgeRes.data || []);
+      setClientSocialImports(socialRes.data || []);
     };
-    loadKnowledge();
+    loadClientData();
   }, [selectedClientId]);
 
   // Construir contexto completo do squad + cliente
@@ -153,6 +167,33 @@ function SquadsContent() {
         items.forEach((item) => {
           ctx += `${item.title}:\n${item.content}\n\n`;
         });
+      });
+    }
+
+    if (activeClient && clientSocialImports.length > 0) {
+      ctx += `\n===== POSTS DE REFERÊNCIA (REDES SOCIAIS DE ${activeClient.name.toUpperCase()}) =====\n`;
+      ctx += `Use os posts de redes sociais abaixo como guias definitivos de tom de voz, estilo de quebras de linha, emojis e estrutura de copy para os novos conteúdos:\n\n`;
+
+      const allSocialPosts = clientSocialImports.flatMap((imp) => {
+        const posts = imp.raw_data?.posts || [];
+        return posts.map((post: any) => ({
+          ...post,
+          platform: imp.platform,
+          processedAt: imp.processed_at
+        }));
+      }).sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+      // Pegamos as 6 postagens mais recentes
+      const recentPosts = allSocialPosts.slice(0, 6);
+
+      recentPosts.forEach((post: any, index: number) => {
+        ctx += `Post #${index + 1} (${post.platform.toUpperCase()} - ${new Date(post.date).toLocaleDateString("pt-BR")}):\n`;
+        if (post.title && post.title !== "Post Importado") {
+          ctx += `Título/Tema: ${post.title}\n`;
+        }
+        ctx += `Legenda/Texto:\n"""\n${post.caption}\n"""\n`;
+        ctx += `Engajamento de referência: ${post.likes} curtidas, ${post.comments} comentários\n`;
+        ctx += `--------------------------------------------------\n\n`;
       });
     }
 
@@ -236,14 +277,24 @@ function SquadsContent() {
                   <option value="">Sem cliente</option>
                   {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
-                {selectedClientId && clientKnowledge.length > 0 && (
-                  <p className="text-xs text-emerald-500 mt-1.5 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                    {clientKnowledge.length} itens de contexto carregados
-                  </p>
+                {selectedClientId && (clientKnowledge.length > 0 || clientSocialImports.length > 0) && (
+                  <div className="mt-2 space-y-1">
+                    {clientKnowledge.length > 0 && (
+                      <p className="text-xs text-emerald-500 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
+                        {clientKnowledge.length} itens de contexto
+                      </p>
+                    )}
+                    {clientSocialImports.length > 0 && (
+                      <p className="text-xs text-blue-400 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-400 inline-block animate-pulse" />
+                        {clientSocialImports.flatMap(imp => imp.raw_data?.posts || []).length} posts de referência
+                      </p>
+                    )}
+                  </div>
                 )}
-                {selectedClientId && clientKnowledge.length === 0 && !isLoadingData && (
-                  <p className="text-xs text-amber-500/70 mt-1.5">Base de conhecimento vazia</p>
+                {selectedClientId && clientKnowledge.length === 0 && clientSocialImports.length === 0 && !isLoadingData && (
+                  <p className="text-xs text-amber-500/70 mt-1.5">Nenhum contexto carregado</p>
                 )}
               </div>
 

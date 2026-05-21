@@ -75,23 +75,67 @@ export default function DashboardPage() {
       // Carregar stats em paralelo
       const [clientsRes, squadsRes, agentsRes, execRes] = await Promise.all([
         supabase.from("clients").select("id, name", { count: "exact" }),
-        supabase.from("squads").select("id", { count: "exact" }),
+        supabase.from("squads").select("id, name", { count: "exact" }),
         supabase.from("agents").select("id", { count: "exact" }),
         supabase
           .from("execution_history")
-          .select("id, model, status, tokens_used, created_at, squad_id, client_id")
+          .select(`
+            id,
+            model,
+            status,
+            tokens_used,
+            created_at,
+            squad_id,
+            client_id,
+            squads (name),
+            clients (name)
+          `)
           .order("created_at", { ascending: false })
           .limit(10),
       ]);
 
+      // Carregar histórico completo para contagem de clientes e tokens
+      const { data: allExecs } = await supabase
+        .from("execution_history")
+        .select("client_id, tokens_used");
+
       // Today's executions
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const todayExecs = execRes.data?.filter(
+      const todayExecs = (execRes.data || []).filter(
         (e) => new Date(e.created_at) >= today
-      ) || [];
+      );
 
-      const totalTokens = execRes.data?.reduce((sum, e) => sum + (e.tokens_used || 0), 0) || 0;
+      const totalTokens = allExecs?.reduce((sum, e) => sum + (e.tokens_used || 0), 0) || 0;
+
+      // Calcular frequência de uso de clientes
+      const execCounts: Record<string, number> = {};
+      if (allExecs) {
+        allExecs.forEach((e) => {
+          if (e.client_id) {
+            execCounts[e.client_id] = (execCounts[e.client_id] || 0) + 1;
+          }
+        });
+      }
+
+      // Mapear clientes mais ativos
+      const mappedTopClients = (clientsRes.data || [])
+        .map((c) => ({
+          name: c.name,
+          count: execCounts[c.id] || 0,
+        }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
+
+      // Mapear execuções recentes com dados relacionais tratados
+      const mappedExecutions = (execRes.data || []).map((e: any) => ({
+        id: e.id,
+        squad_name: e.squads?.name || "Squad Geral",
+        client_name: e.clients?.name || "Cliente Geral",
+        model: e.model || "Gemini Flash",
+        status: e.status || "completed",
+        created_at: e.created_at,
+      }));
 
       setStats({
         totalClients: clientsRes.count || 0,
@@ -99,11 +143,8 @@ export default function DashboardPage() {
         totalAgents: agentsRes.count || 0,
         executionsToday: todayExecs.length,
         tokensUsed: totalTokens,
-        recentExecutions: [],
-        topClients: (clientsRes.data || []).slice(0, 5).map((c) => ({
-          name: c.name,
-          count: 0,
-        })),
+        recentExecutions: mappedExecutions,
+        topClients: mappedTopClients,
       });
     } catch (err) {
       console.error("Erro ao carregar dashboard:", err);
@@ -205,6 +246,77 @@ export default function DashboardPage() {
               </motion.button>
             </motion.div>
 
+            {/* Execuções Recentes */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="lg:col-span-2 bg-white/3 border border-white/5 rounded-2xl p-6"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h2 className="text-sm font-semibold text-white">Atividade Recente</h2>
+                  <p className="text-xs text-gray-500 mt-0.5">Últimas execuções de squads na organização</p>
+                </div>
+              </div>
+
+              {loading ? (
+                <div className="space-y-3">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="h-12 bg-white/5 rounded-lg animate-pulse" />
+                  ))}
+                </div>
+              ) : stats.recentExecutions.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-8 text-center border border-dashed border-white/5 rounded-xl">
+                  <Activity className="w-8 h-8 text-gray-700 mb-2" />
+                  <p className="text-xs text-gray-600">Nenhuma execução registrada recentemente</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-white/5 text-gray-500 pb-2">
+                        <th className="py-2 font-medium">Squad</th>
+                        <th className="py-2 font-medium">Cliente</th>
+                        <th className="py-2 font-medium">Modelo</th>
+                        <th className="py-2 font-medium">Data</th>
+                        <th className="py-2 font-medium text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 text-gray-300">
+                      {stats.recentExecutions.map((exec) => (
+                        <tr key={exec.id} className="hover:bg-white/1 transition-colors">
+                          <td className="py-3 font-medium text-white flex items-center gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                            {exec.squad_name}
+                          </td>
+                          <td className="py-3 text-gray-400">{exec.client_name}</td>
+                          <td className="py-3 font-mono text-[10px] text-gray-500">{exec.model}</td>
+                          <td className="py-3 text-gray-500">
+                            {new Date(exec.created_at).toLocaleString("pt-BR", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </td>
+                          <td className="py-3 text-right">
+                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border ${
+                              exec.status === "completed" 
+                                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" 
+                                : "bg-red-500/10 text-red-400 border-red-500/20"
+                            }`}>
+                              {exec.status === "completed" ? "Sucesso" : "Falhou"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </motion.div>
+
             {/* Painel Lateral */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -252,6 +364,9 @@ export default function DashboardPage() {
                           {client.name.charAt(0)}
                         </div>
                         <p className="text-sm text-gray-300 flex-1 truncate">{client.name}</p>
+                        <span className="text-[10px] text-gray-500 bg-white/5 px-2 py-0.5 rounded-full font-mono">
+                          {client.count} execs
+                        </span>
                       </div>
                     ))}
                   </div>

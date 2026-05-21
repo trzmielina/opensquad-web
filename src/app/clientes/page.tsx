@@ -239,11 +239,28 @@ export default function ClientesPage() {
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "paused" | "archived">("all");
   const [showModal, setShowModal] = useState(false);
 
+  // Estados para o fluxo de organização via interface
+  const [userOrgId, setUserOrgId] = useState<string | null>(null);
+  const [orgName, setOrgName] = useState("");
+  const [orgLoading, setOrgLoading] = useState(false);
+  const [orgError, setOrgError] = useState("");
+
   const loadUser = useCallback(async () => {
     const { data: { user: authUser } } = await supabase.auth.getUser();
     if (!authUser) return;
-    const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", authUser.id).single();
-    if (profile) setUser({ name: profile.full_name || authUser.email?.split("@")[0] || "Usuário", email: authUser.email || "", role: profile.role });
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name, role, org_id")
+      .eq("id", authUser.id)
+      .single();
+    if (profile) {
+      setUser({
+        name: profile.full_name || authUser.email?.split("@")[0] || "Usuário",
+        email: authUser.email || "",
+        role: profile.role
+      });
+      setUserOrgId(profile.org_id);
+    }
   }, [supabase]);
 
   const loadClients = useCallback(async () => {
@@ -260,6 +277,53 @@ export default function ClientesPage() {
     loadUser();
     loadClients();
   }, [loadUser, loadClients]);
+
+  const handleCreateOrganization = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!orgName.trim()) return;
+    setOrgLoading(true);
+    setOrgError("");
+
+    try {
+      const { data: { user: authUser } } = await supabase.auth.getUser();
+      if (!authUser) throw new Error("Usuário não autenticado");
+
+      // 1. Criar organização no banco de dados
+      const slug = orgName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const { data: orgData, error: orgError } = await supabase
+        .from("organizations")
+        .insert({
+          name: orgName.trim(),
+          slug: slug || "minha-organizacao",
+        })
+        .select()
+        .single();
+
+      if (orgError) throw orgError;
+      if (!orgData) throw new Error("Erro ao gerar dados da organização");
+
+      // 2. Vincular ou criar o perfil do usuário com o org_id e torná-lo admin (upsert)
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .upsert({
+          id: authUser.id,
+          org_id: orgData.id,
+          role: "admin",
+          full_name: authUser.email?.split("@")[0] || "Usuário",
+        });
+
+      if (profileError) throw profileError;
+
+      // 3. Atualizar estados locais
+      setUserOrgId(orgData.id);
+      await loadUser();
+      await loadClients();
+    } catch (err: any) {
+      setOrgError(err.message || "Erro ao criar organização");
+    } finally {
+      setOrgLoading(false);
+    }
+  };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -284,79 +348,132 @@ export default function ClientesPage() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <GHTopBar
           title="Clientes"
-          subtitle={`${counts.active} clientes ativos`}
-          action={{ label: "Novo Cliente", onClick: () => setShowModal(true) }}
+          subtitle={userOrgId ? `${counts.active} clientes ativos` : "Configuração inicial"}
+          action={userOrgId ? { label: "Novo Cliente", onClick: () => setShowModal(true) } : undefined}
         />
 
-        <main className="flex-1 overflow-y-auto p-8">
-          {/* Filtros */}
-          <div className="flex items-center gap-4 mb-6">
-            {/* Busca */}
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar cliente..."
-                className="w-full bg-white/5 border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all"
-              />
-            </div>
-
-            {/* Status tabs */}
-            <div className="flex items-center gap-1 bg-white/3 border border-white/5 rounded-xl p-1">
-              {(["all", "active", "paused", "archived"] as const).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setFilterStatus(s)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    filterStatus === s
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-500 hover:text-gray-300"
-                  }`}
-                >
-                  {s === "all" ? "Todos" : STATUS_CONFIG[s].label} ({counts[s]})
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Grid de clientes */}
+        <main className={`flex-1 overflow-y-auto p-8 ${!loading && !userOrgId ? "flex items-center justify-center" : ""}`}>
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div key={i} className="h-40 bg-white/3 border border-white/5 rounded-2xl animate-pulse" />
               ))}
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-              <div className="w-20 h-20 rounded-2xl bg-white/3 border border-white/5 flex items-center justify-center mb-4">
-                <Briefcase className="w-8 h-8 text-gray-700" />
+          ) : !userOrgId ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full max-w-md bg-white/3 border border-white/5 rounded-2xl p-8 backdrop-blur-md shadow-2xl relative overflow-hidden"
+            >
+              {/* Efeitos visuais de fundo sutil */}
+              <div className="absolute -top-24 -right-24 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl" />
+              <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl" />
+
+              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-6">
+                <Building2 className="w-6 h-6 text-blue-400 animate-pulse" />
               </div>
-              <h3 className="text-gray-400 font-medium mb-2">
-                {search ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}
-              </h3>
-              <p className="text-gray-600 text-sm mb-6">
-                {search ? "Tente outros termos de busca" : "Adicione o primeiro cliente da GH"}
+
+              <h2 className="text-xl font-bold text-white mb-2">Configure sua Organização</h2>
+              <p className="text-sm text-gray-500 mb-6 leading-relaxed">
+                Para gerenciar seus clientes, squads e agentes, você precisa criar uma organização para a sua agência ou empresa.
               </p>
-              {!search && (
-                <button
-                  onClick={() => setShowModal(true)}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition-colors"
-                >
-                  <Plus className="w-4 h-4" /> Adicionar Cliente
-                </button>
+
+              {orgError && (
+                <div className="mb-4 px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm">
+                  {orgError}
+                </div>
               )}
-            </div>
+
+              <form onSubmit={handleCreateOrganization} className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-gray-400 block mb-1.5">Nome da Organização *</label>
+                  <input
+                    value={orgName}
+                    onChange={(e) => setOrgName(e.target.value)}
+                    placeholder="Ex: GH Agência, Minha Empresa"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/30 transition-all"
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={orgLoading || !orgName.trim()}
+                  className="w-full px-4 py-3 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed group"
+                >
+                  {orgLoading ? "Configurando..." : (
+                    <>
+                      Criar e Começar <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                    </>
+                  )}
+                </button>
+              </form>
+            </motion.div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filtered.map((client) => (
-                <ClientCard
-                  key={client.id}
-                  client={client}
-                  onClick={() => router.push(`/clientes/${client.id}`)}
-                />
-              ))}
-            </div>
+            <>
+              {/* Filtros */}
+              <div className="flex items-center gap-4 mb-6">
+                {/* Busca */}
+                <div className="relative flex-1 max-w-sm">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Buscar cliente..."
+                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all"
+                  />
+                </div>
+
+                {/* Status tabs */}
+                <div className="flex items-center gap-1 bg-white/3 border border-white/5 rounded-xl p-1">
+                  {(["all", "active", "paused", "archived"] as const).map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setFilterStatus(s)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                        filterStatus === s
+                          ? "bg-blue-600 text-white"
+                          : "text-gray-500 hover:text-gray-300"
+                      }`}
+                    >
+                      {s === "all" ? "Todos" : STATUS_CONFIG[s].label} ({counts[s]})
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {filtered.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-24 text-center">
+                  <div className="w-20 h-20 rounded-2xl bg-white/3 border border-white/5 flex items-center justify-center mb-4">
+                    <Briefcase className="w-8 h-8 text-gray-700" />
+                  </div>
+                  <h3 className="text-gray-400 font-medium mb-2">
+                    {search ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}
+                  </h3>
+                  <p className="text-gray-600 text-sm mb-6">
+                    {search ? "Tente outros termos de busca" : "Adicione o primeiro cliente da GH"}
+                  </p>
+                  {!search && (
+                    <button
+                      onClick={() => setShowModal(true)}
+                      className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition-colors"
+                    >
+                      <Plus className="w-4 h-4" /> Adicionar Cliente
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {filtered.map((client) => (
+                    <ClientCard
+                      key={client.id}
+                      client={client}
+                      onClick={() => router.push(`/clientes/${client.id}`)}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </main>
       </div>
