@@ -146,10 +146,10 @@ export default function ConfigPage() {
   };
 
   const planBadge = org?.plan === "enterprise"
-    ? (activeTheme === "light" ? "text-violet-600 bg-violet-50 border-violet-200" : "text-violet-400 bg-violet-500/10 border-violet-500/20")
+    ? ("text-violet-400 bg-violet-500/10 border border-violet-500/20")
     : org?.plan === "pro"
-      ? (activeTheme === "light" ? "text-amber-600 bg-amber-50 border-amber-200" : "text-amber-400 bg-amber-500/10 border-amber-500/20")
-      : (activeTheme === "light" ? "text-gray-600 bg-gray-50 border-gray-200" : "text-gray-400 bg-white/5 border-white/10");
+      ? ("text-amber-400 bg-amber-500/10 border border-amber-500/20")
+      : ("text-foreground/70 bg-foreground/5 border border-border-color");
 
   const themes = [
     {
@@ -197,32 +197,32 @@ export default function ConfigPage() {
       desc: "Visual padrão sofisticado",
       active: activeTheme === "dark",
       renderMockup: () => (
-        <div className="relative w-full h-20 rounded-xl border border-white/5 bg-[#050505] overflow-hidden flex flex-col">
+        <div className="relative w-full h-20 rounded-xl border border-border-color bg-background overflow-hidden flex flex-col">
           {/* Header */}
-          <div className="h-3.5 border-b border-white/5 bg-[#0a0a0a] flex items-center px-1.5 gap-1 shrink-0">
+          <div className="h-3.5 border-b border-border-color bg-card flex items-center px-1.5 gap-1 shrink-0">
             <div className="w-1 h-1 rounded-full bg-red-400/80" />
             <div className="w-1 h-1 rounded-full bg-yellow-400/80" />
             <div className="w-1 h-1 rounded-full bg-green-400/80" />
-            <div className="h-1 w-8 bg-white/5 rounded-sm ml-1" />
+            <div className="h-1 w-8 bg-foreground/5 rounded-sm ml-1" />
           </div>
           <div className="flex-1 flex overflow-hidden">
             {/* Sidebar */}
-            <div className="w-6 border-r border-white/5 bg-[#0a0a0a] p-0.5 space-y-0.5 shrink-0">
+            <div className="w-6 border-r border-border-color bg-card p-0.5 space-y-0.5 shrink-0">
               <div className="h-1 w-full bg-blue-500/20 rounded-sm" />
-              <div className="h-1 w-full bg-white/5 rounded-sm" />
-              <div className="h-1 w-full bg-white/5 rounded-sm" />
+              <div className="h-1 w-full bg-foreground/5 rounded-sm" />
+              <div className="h-1 w-full bg-foreground/5 rounded-sm" />
             </div>
             {/* Main content grid */}
             <div className="flex-1 p-1 space-y-1 shrink-0">
-              <div className="h-1 w-8 bg-white/10 rounded-sm" />
+              <div className="h-1 w-8 bg-foreground/10 rounded-sm" />
               <div className="grid grid-cols-2 gap-0.5">
-                <div className="h-6 bg-white/3 border border-white/5 rounded p-0.5 space-y-0.5">
-                  <div className="h-0.5 w-2 bg-white/5 rounded-sm" />
-                  <div className="h-1.5 w-3 bg-white/10 rounded-sm" />
+                <div className="h-6 bg-foreground/3 border border-border-color rounded p-0.5 space-y-0.5">
+                  <div className="h-0.5 w-2 bg-foreground/5 rounded-sm" />
+                  <div className="h-1.5 w-3 bg-foreground/10 rounded-sm" />
                 </div>
-                <div className="h-6 bg-white/3 border border-white/5 rounded p-0.5 space-y-0.5">
-                  <div className="h-0.5 w-2 bg-white/5 rounded-sm" />
-                  <div className="h-1.5 w-3 bg-white/10 rounded-sm" />
+                <div className="h-6 bg-foreground/3 border border-border-color rounded p-0.5 space-y-0.5">
+                  <div className="h-0.5 w-2 bg-foreground/5 rounded-sm" />
+                  <div className="h-1.5 w-3 bg-foreground/10 rounded-sm" />
                 </div>
               </div>
             </div>
@@ -248,12 +248,12 @@ export default function ConfigPage() {
             {/* Sidebar */}
             <div className="w-6 border-r border-purple-900/30 bg-[#120e25] p-0.5 space-y-0.5 shrink-0">
               <div className="h-1 w-full bg-purple-500/20 rounded-sm" />
-              <div className="h-1 w-full bg-white/5 rounded-sm" />
-              <div className="h-1 w-full bg-white/5 rounded-sm" />
+              <div className="h-1 w-full bg-foreground/5 rounded-sm" />
+              <div className="h-1 w-full bg-foreground/5 rounded-sm" />
             </div>
             {/* Main content grid */}
             <div className="flex-1 p-1 space-y-1 shrink-0">
-              <div className="h-1 w-8 bg-white/10 rounded-sm" />
+              <div className="h-1 w-8 bg-foreground/10 rounded-sm" />
               <div className="grid grid-cols-2 gap-0.5">
                 <div className="h-6 bg-[#120e25] border border-purple-500/15 rounded p-0.5 space-y-0.5">
                   <div className="h-0.5 w-2 bg-purple-500/10 rounded-sm" />
@@ -272,7 +272,7 @@ export default function ConfigPage() {
   ];
 
   return (
-    <div className={`flex h-screen overflow-hidden transition-colors duration-300 ${activeTheme === "light" ? "bg-gray-50 text-gray-900" : "bg-[#050505] text-white"}`}>
+    <div className="flex h-screen overflow-hidden bg-background text-foreground">
       <GHSidebar user={user} onLogout={handleLogout} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -280,22 +280,14 @@ export default function ConfigPage() {
 
         <div className="flex-1 flex overflow-hidden">
           {/* Tabs lateral */}
-          <div className={`w-52 border-r py-6 px-3 shrink-0 transition-colors duration-300 ${
-            activeTheme === "light" 
-              ? "bg-white border-gray-200 text-gray-800" 
-              : "bg-[#0a0a0a] border-white/5 text-gray-500"
-          }`}>
+          <div className="w-52 border-r border-border-color py-6 px-3 shrink-0 bg-card text-muted">
             <div className="space-y-1">
               {CONFIG_TABS.map((tab) => (
                 <button key={tab.id} onClick={() => setActiveTab(tab.id)}
                   className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                     activeTab === tab.id
-                      ? activeTheme === "light"
-                        ? "bg-blue-50/80 text-blue-600 border border-blue-200 shadow-sm"
-                        : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
-                      : activeTheme === "light"
-                        ? "text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-transparent"
-                        : "text-gray-500 hover:text-gray-300 hover:bg-white/5 border border-transparent"
+                      ? "bg-primary/10 text-primary border border-primary/20"
+                      : "text-muted hover:text-foreground/80 hover:bg-foreground/5 border border-transparent"
                   }`}>
                   <tab.icon className="w-4 h-4" />
                   {tab.label}
@@ -305,14 +297,10 @@ export default function ConfigPage() {
           </div>
 
           {/* Conteúdo */}
-          <main className={`flex-1 overflow-y-auto p-8 transition-colors duration-300 ${
-            activeTheme === "light" ? "bg-white" : "bg-[#050505]"
-          }`}>
+          <main className="flex-1 overflow-y-auto p-8 bg-background">
             {loading ? (
               <div className="space-y-4">
-                {[1, 2, 3].map((i) => <div key={i} className={`h-16 rounded-2xl animate-pulse ${
-                  activeTheme === "light" ? "bg-gray-100" : "bg-white/3"
-                }`} />)}
+                {[1, 2, 3].map((i) => <div key={i} className="h-16 rounded-2xl animate-pulse bg-foreground/3" />)}
               </div>
             ) : (
               <>
@@ -320,43 +308,35 @@ export default function ConfigPage() {
                 {activeTab === "profile" && (
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-lg space-y-6">
                     <div>
-                      <h2 className={`text-base font-semibold mb-1 ${activeTheme === "light" ? "text-gray-900" : "text-white"}`}>Seu Perfil</h2>
-                      <p className="text-sm text-gray-500">Informações visíveis para a equipe</p>
+                      <h2 className="text-base font-semibold mb-1 text-foreground">Seu Perfil</h2>
+                      <p className="text-sm text-muted">Informações visíveis para a equipe</p>
                     </div>
 
                     {/* Avatar */}
-                    <div className={`flex items-center gap-4 p-4 border rounded-2xl transition-all ${
-                      activeTheme === "light" ? "bg-gray-50/50 border-gray-100" : "bg-white/3 border-white/5"
-                    }`}>
+                    <div className="flex items-center gap-4 p-4 border border-border-color rounded-2xl bg-foreground/3">
                       <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-2xl font-bold text-white shadow-md">
                         {(profileForm.full_name || user.name).charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className={`text-sm font-medium ${activeTheme === "light" ? "text-gray-900" : "text-white"}`}>{user.name}</p>
-                        <p className="text-xs text-gray-500">{user.email}</p>
-                        <p className={`text-xs mt-1 ${activeTheme === "light" ? "text-gray-400" : "text-gray-600"}`}>Avatar sincronizado com o Google</p>
+                        <p className="text-sm font-medium text-foreground">{user.name}</p>
+                        <p className="text-xs text-muted">{user.email}</p>
+                        <p className="text-xs mt-1 text-muted">Avatar sincronizado com o Google</p>
                       </div>
                     </div>
 
                     <div>
-                      <label className={`text-xs font-medium block mb-1.5 ${activeTheme === "light" ? "text-gray-600" : "text-gray-400"}`}>Nome completo</label>
+                      <label className="text-xs font-medium block mb-1.5 text-foreground/80">Nome completo</label>
                       <input value={profileForm.full_name} onChange={(e) => setProfileForm({ ...profileForm, full_name: e.target.value })}
                         placeholder="Seu nome"
-                        className={`w-full border rounded-xl px-4 py-2.5 text-sm transition-all focus:outline-none focus:border-blue-500/50 ${
-                          activeTheme === "light"
-                            ? "bg-white border-gray-200 text-gray-900 placeholder-gray-400"
-                            : "bg-white/5 border-white/10 text-white placeholder-gray-600"
-                        }`} />
+                        className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-2.5 text-sm text-foreground placeholder-muted/40 transition-all focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30" />
                     </div>
 
                     <div>
-                      <label className={`text-xs font-medium block mb-1.5 ${activeTheme === "light" ? "text-gray-600" : "text-gray-400"}`}>Papel na organização</label>
-                      <div className={`px-4 py-2.5 border rounded-xl text-sm capitalize ${
-                        activeTheme === "light" ? "bg-gray-50 border-gray-200 text-gray-700" : "bg-white/5 border-white/10 text-gray-400"
-                      }`}>
+                      <label className={`text-xs font-medium block mb-1.5 ${activeTheme === "light" ? "text-muted/80" : "text-foreground/70"}`}>Papel na organização</label>
+                      <div className="px-4 py-2.5 bg-foreground/5 border border-border-color rounded-xl text-sm capitalize text-foreground/70">
                         {profile?.role || "member"}
                       </div>
-                      <p className={`text-xs mt-1 ${activeTheme === "light" ? "text-gray-400" : "text-gray-600"}`}>O papel só pode ser alterado por um Admin</p>
+                      <p className={`text-xs mt-1 ${activeTheme === "light" ? "text-foreground/70" : "text-muted/80"}`}>O papel só pode ser alterado por um Admin</p>
                     </div>
 
                     <button onClick={handleSaveProfile} disabled={saving}
@@ -372,7 +352,7 @@ export default function ConfigPage() {
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-lg space-y-6">
                     <div>
                       <h2 className={`text-base font-semibold mb-1 ${activeTheme === "light" ? "text-gray-900" : "text-white"}`}>Organização</h2>
-                      <p className="text-sm text-gray-500">Configurações da conta da GH</p>
+                      <p className="text-sm text-muted">Configurações da conta da GH</p>
                     </div>
 
                     {!org ? (
@@ -390,40 +370,30 @@ export default function ConfigPage() {
                     ) : (
                       <>
                         {/* Plan badge */}
-                        <div className={`flex items-center justify-between p-4 border rounded-2xl transition-all ${
-                          activeTheme === "light" ? "bg-gray-50/50 border-gray-100" : "bg-white/3 border-white/5"
-                        }`}>
+                        <div className="flex items-center justify-between p-4 border border-border-color rounded-2xl bg-foreground/3">
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">Plano atual</p>
+                            <p className="text-xs text-muted mb-1">Plano atual</p>
                             <span className={`text-sm font-semibold px-3 py-1 rounded-full border capitalize ${planBadge}`}>
                               {org.plan}
                             </span>
                           </div>
                           <div className="text-right">
-                            <p className="text-xs text-gray-500">ID da Org</p>
-                            <p className={`text-xs font-mono mt-0.5 ${activeTheme === "light" ? "text-gray-655" : "text-gray-600"}`}>{org.id.slice(0, 16)}...</p>
+                            <p className="text-xs text-muted">ID da Org</p>
+                            <p className="text-xs font-mono mt-0.5 text-muted">{org.id.slice(0, 16)}...</p>
                           </div>
                         </div>
 
                         <div>
-                          <label className={`text-xs font-medium block mb-1.5 ${activeTheme === "light" ? "text-gray-600" : "text-gray-400"}`}>Nome da organização</label>
+                          <label className={`text-xs font-medium block mb-1.5 ${activeTheme === "light" ? "text-muted/80" : "text-foreground/70"}`}>Nome da organização</label>
                           <input value={orgForm.name} onChange={(e) => setOrgForm({ ...orgForm, name: e.target.value })}
-                            className={`w-full border rounded-xl px-4 py-2.5 text-sm transition-all focus:outline-none focus:border-blue-500/50 ${
-                              activeTheme === "light"
-                                ? "bg-white border-gray-200 text-gray-900"
-                                : "bg-white/5 border-white/10 text-white"
-                            }`}
+                            className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-2.5 text-sm text-foreground transition-all focus:outline-none focus:border-primary/50"
                             disabled={user.role !== "admin"} />
                         </div>
 
                         <div>
-                          <label className={`text-xs font-medium block mb-1.5 ${activeTheme === "light" ? "text-gray-600" : "text-gray-400"}`}>Slug (URL amigável)</label>
-                          <div className={`flex items-center border rounded-xl overflow-hidden focus-within:border-blue-500/50 transition-all ${
-                            activeTheme === "light" ? "bg-white border-gray-200" : "bg-white/5 border-white/10"
-                          }`}>
-                            <span className={`text-sm px-3 border-r ${
-                              activeTheme === "light" ? "text-gray-400 border-gray-200 bg-gray-50" : "text-gray-600 border-white/5"
-                            }`}>gh-squads.app/</span>
+                          <label className={`text-xs font-medium block mb-1.5 ${activeTheme === "light" ? "text-muted/80" : "text-foreground/70"}`}>Slug (URL amigável)</label>
+                          <div className="flex items-center bg-foreground/5 border border-border-color rounded-xl overflow-hidden focus-within:border-primary/50 transition-all">
+                            <span className="text-sm px-3 border-r border-border-color text-muted/80 bg-foreground/3">gh-squads.app/</span>
                             <input value={orgForm.slug} onChange={(e) => setOrgForm({ ...orgForm, slug: e.target.value })}
                               className="flex-1 bg-transparent px-3 py-2.5 text-sm focus:outline-none"
                               disabled={user.role !== "admin"} />
@@ -447,21 +417,19 @@ export default function ConfigPage() {
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl space-y-6">
                     <div>
                       <h2 className={`text-base font-semibold mb-1 ${activeTheme === "light" ? "text-gray-900" : "text-white"}`}>Chaves de API</h2>
-                      <p className="text-sm text-gray-500">Configure no arquivo <code className="text-blue-400 font-mono">.env.local</code> na raiz do projeto</p>
+                      <p className="text-sm text-muted">Configure no arquivo <code className="text-blue-400 font-mono">.env.local</code> na raiz do projeto</p>
                     </div>
 
                     {/* Modelos disponíveis */}
                     <div className="space-y-3">
                       {MODELS_INFO.map((m) => (
-                        <div key={m.id} className={`flex items-center gap-4 p-4 border rounded-2xl transition-all ${
-                          activeTheme === "light" ? "bg-gray-50/50 border-gray-100" : "bg-white/3 border-white/5"
-                        }`}>
+                        <div key={m.id} className="flex items-center gap-4 p-4 border border-border-color rounded-2xl bg-foreground/3">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-0.5">
-                              <p className={`text-sm font-medium ${activeTheme === "light" ? "text-gray-900" : "text-white"}`}>{m.label}</p>
-                              <span className={`text-xs ${activeTheme === "light" ? "text-gray-400" : "text-gray-600"}`}>· {m.provider}</span>
+                              <p className="text-sm font-medium text-foreground">{m.label}</p>
+                              <span className="text-xs text-muted">· {m.provider}</span>
                             </div>
-                            <p className={`text-xs font-mono ${activeTheme === "light" ? "text-gray-500" : "text-gray-600"}`}>{m.envKey}=...</p>
+                            <p className="text-xs font-mono text-muted">{m.envKey}=...</p>
                           </div>
                           <div className="flex items-center gap-1.5">
                             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -472,13 +440,9 @@ export default function ConfigPage() {
                     </div>
 
                     {/* .env template */}
-                    <div className={`p-4 border rounded-2xl transition-all ${
-                      activeTheme === "light" ? "bg-gray-50/50 border-gray-200" : "bg-[#0a0a0a] border-white/5"
-                    }`}>
-                      <p className={`text-xs mb-2 font-semibold ${activeTheme === "light" ? "text-gray-600" : "text-gray-500"}`}>Template do .env.local</p>
-                      <pre className={`text-xs leading-relaxed whitespace-pre-wrap font-mono ${
-                        activeTheme === "light" ? "text-gray-700" : "text-gray-400"
-                      }`}>{`# Supabase
+                    <div className="p-4 border border-border-color rounded-2xl bg-card">
+                      <p className="text-xs mb-2 font-semibold text-muted">Template do .env.local</p>
+                      <pre className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground/70">{`# Supabase
 NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sua-anon-key
 
@@ -499,7 +463,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}</pre>
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl space-y-6">
                     <div>
                       <h2 className={`text-base font-semibold mb-1 ${activeTheme === "light" ? "text-gray-900" : "text-white"}`}>Aparência</h2>
-                      <p className="text-sm text-gray-500">Tema e personalização visual</p>
+                      <p className="text-sm text-muted">Tema e personalização visual</p>
                     </div>
 
                     <div className="grid grid-cols-3 gap-4">
@@ -508,10 +472,8 @@ ANTHROPIC_API_KEY=sk-ant-...`}</pre>
                           onClick={() => handleThemeChange(theme.id)}
                           className={`relative p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer overflow-hidden ${
                             theme.active 
-                              ? "border-blue-500 bg-blue-500/[0.02]" 
-                              : activeTheme === "light"
-                                ? "border-gray-200 hover:border-gray-300 bg-white"
-                                : "border-white/5 hover:border-white/10 bg-[#0a0a0a]/30"
+                              ? "border-primary bg-primary/5" 
+                              : "border-border-color hover:border-primary/30 bg-card/30"
                           }`}>
                           <div className="w-full mb-3">
                             {theme.renderMockup()}
@@ -520,14 +482,10 @@ ANTHROPIC_API_KEY=sk-ant-...`}</pre>
                           <div className="pr-5">
                             <p className={`text-sm font-semibold transition-colors ${
                               theme.active 
-                                ? "text-blue-500" 
-                                : activeTheme === "light" 
-                                  ? "text-gray-900" 
-                                  : "text-white"
+                                ? "text-primary" 
+                                : "text-foreground"
                             }`}>{theme.label}</p>
-                            <p className={`text-xs mt-0.5 leading-snug ${
-                              activeTheme === "light" ? "text-gray-400" : "text-gray-500"
-                            }`}>{theme.desc}</p>
+                            <p className="text-xs mt-0.5 leading-snug text-muted">{theme.desc}</p>
                           </div>
 
                           {theme.active && (
@@ -539,7 +497,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}</pre>
                       ))}
                     </div>
 
-                    <p className={`text-xs ${activeTheme === "light" ? "text-gray-400" : "text-gray-600"}`}>Mais temas em breve.</p>
+                    <p className="text-xs text-muted">Mais temas em breve.</p>
                   </motion.div>
                 )}
               </>

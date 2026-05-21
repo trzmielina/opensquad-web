@@ -170,7 +170,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="flex h-screen bg-[#050505] overflow-hidden">
+    <div className="flex h-screen bg-background overflow-hidden">
       <GHSidebar user={user} onLogout={handleLogout} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -201,12 +201,12 @@ export default function DashboardPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="lg:col-span-2 bg-white/3 border border-white/5 rounded-2xl p-6"
+              className="lg:col-span-2 bg-card border border-border-color rounded-2xl p-6"
             >
               <div className="flex items-center justify-between mb-5">
                 <div>
-                  <h2 className="text-sm font-semibold text-white">Acesso Rápido</h2>
-                  <p className="text-xs text-gray-500 mt-0.5">Acione um squad por especialidade</p>
+                  <h2 className="text-sm font-semibold text-foreground">Acesso Rápido</h2>
+                  <p className="text-xs text-muted mt-0.5">Acione um squad por especialidade</p>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-3">
@@ -222,7 +222,7 @@ export default function DashboardPage() {
                     className={`flex flex-col items-center gap-2 p-4 rounded-xl bg-gradient-to-br border transition-colors hover:brightness-110 ${mode.color}`}
                   >
                     <span className="text-2xl">{mode.icon}</span>
-                    <span className="text-xs font-medium text-gray-300">{mode.label}</span>
+                    <span className="text-xs font-medium text-foreground/80">{mode.label}</span>
                   </motion.button>
                 ))}
               </div>
@@ -233,16 +233,16 @@ export default function DashboardPage() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.6 }}
                 onClick={() => router.push("/squads")}
-                className="mt-4 w-full flex items-center justify-between px-4 py-3 bg-blue-600/10 border border-blue-500/20 rounded-xl hover:bg-blue-600/15 transition-colors group"
+                className="mt-4 w-full flex items-center justify-between px-4 py-3 bg-primary/10 border border-primary/20 rounded-xl hover:bg-primary/15 transition-colors group"
               >
                 <div className="flex items-center gap-3">
-                  <Terminal className="w-4 h-4 text-blue-400" />
+                  <Terminal className="w-4 h-4 text-primary" />
                   <div className="text-left">
-                    <p className="text-sm font-medium text-blue-300">Terminal Avançado</p>
-                    <p className="text-xs text-gray-500">Acesse todos os squads e execute com contexto de cliente</p>
+                    <p className="text-sm font-medium text-primary">Terminal Avançado</p>
+                    <p className="text-xs text-muted">Acesse todos os squads e execute com contexto de cliente</p>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-blue-400 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 text-primary group-hover:translate-x-1 transition-transform" />
               </motion.button>
             </motion.div>
 
@@ -251,31 +251,31 @@ export default function DashboardPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="lg:col-span-2 bg-white/3 border border-white/5 rounded-2xl p-6"
+              className="lg:col-span-2 bg-card border border-border-color rounded-2xl p-6"
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-sm font-semibold text-white">Atividade Recente</h2>
-                  <p className="text-xs text-gray-500 mt-0.5">Últimas execuções de squads na organização</p>
+                  <h2 className="text-sm font-semibold text-foreground">Atividade Recente</h2>
+                  <p className="text-xs text-muted mt-0.5">Últimas execuções de squads na organização</p>
                 </div>
               </div>
 
               {loading ? (
                 <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-12 bg-white/5 rounded-lg animate-pulse" />
+                    <div key={i} className="h-12 bg-foreground/5 rounded-lg animate-pulse" />
                   ))}
                 </div>
               ) : stats.recentExecutions.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-8 text-center border border-dashed border-white/5 rounded-xl">
-                  <Activity className="w-8 h-8 text-gray-700 mb-2" />
-                  <p className="text-xs text-gray-600">Nenhuma execução registrada recentemente</p>
+                <div className="flex flex-col items-center justify-center py-8 text-center border border-dashed border-border-color rounded-xl">
+                  <Activity className="w-8 h-8 text-muted/65 mb-2" />
+                  <p className="text-xs text-muted">Nenhuma execução registrada recentemente</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-white/5 text-gray-500 pb-2">
+                      <tr className="border-b border-border-color text-muted pb-2">
                         <th className="py-2 font-medium">Squad</th>
                         <th className="py-2 font-medium">Cliente</th>
                         <th className="py-2 font-medium">Modelo</th>
@@ -283,16 +283,16 @@ export default function DashboardPage() {
                         <th className="py-2 font-medium text-right">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5 text-gray-300">
+                    <tbody className="divide-y divide-border-color text-foreground/80">
                       {stats.recentExecutions.map((exec) => (
-                        <tr key={exec.id} className="hover:bg-white/1 transition-colors">
-                          <td className="py-3 font-medium text-white flex items-center gap-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                        <tr key={exec.id} className="hover:bg-foreground/5 transition-colors">
+                          <td className="py-3 font-medium text-foreground flex items-center gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                             {exec.squad_name}
                           </td>
-                          <td className="py-3 text-gray-400">{exec.client_name}</td>
-                          <td className="py-3 font-mono text-[10px] text-gray-500">{exec.model}</td>
-                          <td className="py-3 text-gray-500">
+                          <td className="py-3 text-foreground/70">{exec.client_name}</td>
+                          <td className="py-3 font-mono text-[10px] text-muted">{exec.model}</td>
+                          <td className="py-3 text-muted">
                             {new Date(exec.created_at).toLocaleString("pt-BR", {
                               day: "2-digit",
                               month: "2-digit",
@@ -303,8 +303,8 @@ export default function DashboardPage() {
                           <td className="py-3 text-right">
                             <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border ${
                               exec.status === "completed" 
-                                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" 
-                                : "bg-red-500/10 text-red-400 border-red-500/20"
+                                ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" 
+                                : "bg-red-500/10 text-red-500 border-red-500/20"
                             }`}>
                               {exec.status === "completed" ? "Sucesso" : "Falhou"}
                             </span>
@@ -325,12 +325,12 @@ export default function DashboardPage() {
               className="flex flex-col gap-4"
             >
               {/* Clientes recentes */}
-              <div className="flex-1 bg-white/3 border border-white/5 rounded-2xl p-5">
+              <div className="flex-1 bg-card border border-border-color rounded-2xl p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-semibold text-white">Clientes</h2>
+                  <h2 className="text-sm font-semibold text-foreground">Clientes</h2>
                   <button
                     onClick={() => router.push("/clientes")}
-                    className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                    className="text-xs text-primary hover:text-primary/80 flex items-center gap-1 cursor-pointer"
                   >
                     Ver todos <ChevronRight className="w-3 h-3" />
                   </button>
@@ -338,16 +338,16 @@ export default function DashboardPage() {
                 {loading ? (
                   <div className="space-y-3">
                     {[1, 2, 3].map((i) => (
-                      <div key={i} className="h-10 bg-white/5 rounded-lg animate-pulse" />
+                      <div key={i} className="h-10 bg-foreground/5 rounded-lg animate-pulse" />
                     ))}
                   </div>
                 ) : stats.totalClients === 0 ? (
                   <div className="flex flex-col items-center justify-center py-8 text-center">
-                    <Briefcase className="w-8 h-8 text-gray-700 mb-2" />
-                    <p className="text-xs text-gray-600">Nenhum cliente cadastrado</p>
+                    <Briefcase className="w-8 h-8 text-muted/50 mb-2" />
+                    <p className="text-xs text-muted">Nenhum cliente cadastrado</p>
                     <button
                       onClick={() => router.push("/clientes/novo")}
-                      className="mt-3 text-xs text-blue-400 hover:text-blue-300"
+                      className="mt-3 text-xs text-primary hover:text-primary/80 cursor-pointer"
                     >
                       + Adicionar primeiro cliente
                     </button>
@@ -357,14 +357,14 @@ export default function DashboardPage() {
                     {stats.topClients.map((client, i) => (
                       <div
                         key={i}
-                        className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
+                        className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-foreground/5 transition-colors cursor-pointer"
                         onClick={() => router.push("/clientes")}
                       >
-                        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500/30 to-violet-500/30 flex items-center justify-center text-xs font-bold text-blue-300">
+                        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary/20 to-violet-500/20 flex items-center justify-center text-xs font-bold text-primary">
                           {client.name.charAt(0)}
                         </div>
-                        <p className="text-sm text-gray-300 flex-1 truncate">{client.name}</p>
-                        <span className="text-[10px] text-gray-500 bg-white/5 px-2 py-0.5 rounded-full font-mono">
+                        <p className="text-sm text-foreground/80 flex-1 truncate">{client.name}</p>
+                        <span className="text-[10px] text-muted bg-foreground/5 px-2 py-0.5 rounded-full font-mono">
                           {client.count} execs
                         </span>
                       </div>
@@ -374,10 +374,10 @@ export default function DashboardPage() {
               </div>
 
               {/* Status do sistema */}
-              <div className="bg-white/3 border border-white/5 rounded-2xl p-5">
+              <div className="bg-card border border-border-color rounded-2xl p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <Activity className="w-4 h-4 text-gray-500" />
-                  <h2 className="text-sm font-semibold text-white">Sistema</h2>
+                  <Activity className="w-4 h-4 text-muted" />
+                  <h2 className="text-sm font-semibold text-foreground">Sistema</h2>
                 </div>
                 <div className="space-y-2">
                   {[
@@ -387,10 +387,10 @@ export default function DashboardPage() {
                     { label: "Supabase DB", status: "online" },
                   ].map((item) => (
                     <div key={item.label} className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500">{item.label}</span>
+                      <span className="text-xs text-muted">{item.label}</span>
                       <div className="flex items-center gap-1.5">
                         <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <span className="text-xs text-emerald-500">online</span>
+                        <span className="text-xs text-emerald-500 font-medium">online</span>
                       </div>
                     </div>
                   ))}

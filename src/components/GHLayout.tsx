@@ -289,7 +289,7 @@ export function StatCard({ label, value, icon: Icon, color, trend, loading }: St
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white/3 border border-white/5 rounded-2xl p-5 hover:border-white/10 transition-colors"
+      className="bg-card border border-border-color rounded-2xl p-5 hover:border-primary/20 transition-colors duration-300"
     >
       <div className="flex items-start justify-between mb-4">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${color}`}>
@@ -303,11 +303,11 @@ export function StatCard({ label, value, icon: Icon, color, trend, loading }: St
         )}
       </div>
       {loading ? (
-        <div className="h-8 w-16 bg-white/5 rounded-lg animate-pulse mb-1" />
+        <div className="h-8 w-16 bg-foreground/5 rounded-lg animate-pulse mb-1" />
       ) : (
-        <p className="text-2xl font-bold text-white mb-1">{value}</p>
+        <p className="text-2xl font-bold text-foreground mb-1">{value}</p>
       )}
-      <p className="text-xs text-gray-500">{label}</p>
+      <p className="text-xs text-muted">{label}</p>
     </motion.div>
   );
 }

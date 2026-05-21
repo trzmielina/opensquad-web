@@ -32,7 +32,7 @@ const SPECIALTY_COLORS: Record<string, string> = {
   indigo: "bg-indigo-500/10 border-indigo-500/20 text-indigo-400",
   rose: "bg-rose-500/10 border-rose-500/20 text-rose-400",
   slate: "bg-slate-500/10 border-slate-500/20 text-slate-400",
-  gray: "bg-gray-500/10 border-gray-500/20 text-gray-400",
+  gray: "bg-gray-500/10 border-gray-500/20 text-foreground/70",
 };
 
 interface Agent {
@@ -131,7 +131,7 @@ function AgentCard({ agent, onEdit, onDelete, onToggle }: {
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`bg-white/3 border border-white/5 rounded-2xl p-5 hover:border-white/10 transition-all group relative ${!agent.is_active ? "opacity-50" : ""}`}
+      className={`bg-foreground/3 border border-border-color rounded-2xl p-5 hover:border-border-color transition-all group relative ${!agent.is_active ? "opacity-50" : ""}`}
     >
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
@@ -140,23 +140,23 @@ function AgentCard({ agent, onEdit, onDelete, onToggle }: {
             {spec?.icon || "🤖"}
           </div>
           <div>
-            <h3 className="font-semibold text-white text-sm">{agent.name}</h3>
-            <p className="text-xs text-gray-500 mt-0.5">{agent.role}</p>
+            <h3 className="font-semibold text-foreground text-sm">{agent.name}</h3>
+            <p className="text-xs text-muted mt-0.5">{agent.role}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <button onClick={() => onToggle(agent.id, !agent.is_active)}
-            className={`p-1.5 rounded-lg transition-colors ${agent.is_active ? "text-emerald-500 hover:bg-emerald-500/10" : "text-gray-600 hover:bg-white/5"}`}
+            className={`p-1.5 rounded-lg transition-colors ${agent.is_active ? "text-emerald-500 hover:bg-emerald-500/10" : "text-muted/80 hover:bg-foreground/5"}`}
             title={agent.is_active ? "Desativar" : "Ativar"}>
             <Zap className="w-3.5 h-3.5" />
           </button>
           <button onClick={() => onEdit(agent)}
-            className="p-1.5 text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors">
+            className="p-1.5 text-muted hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors">
             <Pencil className="w-3.5 h-3.5" />
           </button>
           <button onClick={() => onDelete(agent.id)}
-            className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
+            className="p-1.5 text-muted hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -168,17 +168,17 @@ function AgentCard({ agent, onEdit, onDelete, onToggle }: {
       </span>
 
       {/* System prompt preview */}
-      <p className="text-xs text-gray-500 leading-relaxed line-clamp-3">
+      <p className="text-xs text-muted leading-relaxed line-clamp-3">
         {agent.system_prompt}
       </p>
 
       {/* Status */}
-      <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-white/5">
+      <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-border-color">
         <div className={`w-1.5 h-1.5 rounded-full ${agent.is_active ? "bg-emerald-500" : "bg-gray-600"}`} />
-        <span className={`text-xs ${agent.is_active ? "text-emerald-500" : "text-gray-600"}`}>
+        <span className={`text-xs ${agent.is_active ? "text-emerald-500" : "text-muted/80"}`}>
           {agent.is_active ? "Ativo" : "Inativo"}
         </span>
-        <span className="text-gray-700 text-xs ml-auto">
+        <span className="text-muted/60 text-xs ml-auto">
           {new Date(agent.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
         </span>
       </div>
@@ -240,18 +240,18 @@ function AgentModal({ agent, orgId, onClose, onSaved }: {
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-[#0f0f0f] border border-white/10 rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[92vh]"
+        className="bg-card border border-border-color rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[92vh]"
       >
-        <div className="flex items-center justify-between p-5 border-b border-white/5">
+        <div className="flex items-center justify-between p-5 border-b border-border-color">
           <div className="flex items-center gap-3">
             <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-base border ${SPECIALTY_COLORS[SPECIALTIES.find(s => s.id === form.specialty)?.color || "gray"]}`}>
               {spec?.icon || "🤖"}
             </div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-foreground">
               {agent ? "Editar Agente" : "Novo Agente IA"}
             </h2>
           </div>
-          <button onClick={onClose} className="p-1.5 text-gray-500 hover:text-white transition-colors">
+          <button onClick={onClose} className="p-1.5 text-muted hover:text-white transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -259,14 +259,14 @@ function AgentModal({ agent, orgId, onClose, onSaved }: {
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-5">
           {/* Especialidade */}
           <div>
-            <label className="text-xs font-medium text-gray-400 block mb-2">Especialidade</label>
+            <label className="text-xs font-medium text-foreground/70 block mb-2">Especialidade</label>
             <div className="grid grid-cols-3 gap-2">
               {SPECIALTIES.map((s) => (
                 <button type="button" key={s.id} onClick={() => handleSpecialtyChange(s.id)}
                   className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs border transition-all ${
                     form.specialty === s.id
                       ? SPECIALTY_COLORS[s.color]
-                      : "bg-white/3 border-white/5 text-gray-500 hover:border-white/10"
+                      : "bg-foreground/3 border-border-color text-muted hover:border-border-color"
                   }`}>
                   {s.icon} {s.label}
                   {form.specialty === s.id && <Check className="w-3 h-3 ml-auto" />}
@@ -277,28 +277,28 @@ function AgentModal({ agent, orgId, onClose, onSaved }: {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-medium text-gray-400 block mb-1.5">Nome do Agente *</label>
+              <label className="text-xs font-medium text-foreground/70 block mb-1.5">Nome do Agente *</label>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Ex: Clara Redatora"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all" required />
+                className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-2.5 text-sm text-foreground placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all" required />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-400 block mb-1.5">Papel / Cargo *</label>
+              <label className="text-xs font-medium text-foreground/70 block mb-1.5">Papel / Cargo *</label>
               <input value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}
                 placeholder="Ex: Redatora Sênior"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all" required />
+                className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-2.5 text-sm text-foreground placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all" required />
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-medium text-gray-400">System Prompt *</label>
-              <span className="text-xs text-gray-600">{form.system_prompt.length} caracteres</span>
+              <label className="text-xs font-medium text-foreground/70">System Prompt *</label>
+              <span className="text-xs text-muted/80">{form.system_prompt.length} caracteres</span>
             </div>
             <textarea value={form.system_prompt} onChange={(e) => setForm({ ...form, system_prompt: e.target.value })}
               rows={10}
               placeholder="Descreva detalhadamente como este agente deve se comportar, quais são seus objetivos, estilo de resposta e limitações..."
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all resize-none leading-relaxed font-mono" required />
+              className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-3 text-sm text-foreground placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all resize-none leading-relaxed font-mono" required />
             {PROMPT_TEMPLATES[form.specialty] && (
               <button type="button" onClick={() => setForm({ ...form, system_prompt: PROMPT_TEMPLATES[form.specialty] })}
                 className="mt-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors">
@@ -309,15 +309,15 @@ function AgentModal({ agent, orgId, onClose, onSaved }: {
 
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setForm({ ...form, is_active: !form.is_active })}
-              className={`relative w-10 h-5 rounded-full transition-colors ${form.is_active ? "bg-blue-600" : "bg-white/10"}`}>
+              className={`relative w-10 h-5 rounded-full transition-colors ${form.is_active ? "bg-blue-600" : "bg-foreground/10"}`}>
               <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${form.is_active ? "left-5" : "left-0.5"}`} />
             </button>
-            <label className="text-sm text-gray-400">Agente ativo</label>
+            <label className="text-sm text-foreground/70">Agente ativo</label>
           </div>
 
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={onClose}
-              className="flex-1 px-4 py-2.5 border border-white/10 text-gray-400 hover:text-white rounded-xl text-sm transition-colors">
+              className="flex-1 px-4 py-2.5 border border-border-color text-foreground/70 hover:text-white rounded-xl text-sm transition-colors">
               Cancelar
             </button>
             <button type="submit" disabled={loading || !form.name || !form.role || !form.system_prompt}
@@ -392,7 +392,7 @@ export default function AgentesPage() {
   const activeCount = agents.filter((a) => a.is_active).length;
 
   return (
-    <div className="flex h-screen bg-[#050505] overflow-hidden">
+    <div className="flex h-screen bg-background overflow-hidden">
       <GHSidebar user={user} onLogout={handleLogout} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -407,16 +407,16 @@ export default function AgentesPage() {
           <div className="space-y-4 mb-8">
             <div className="flex items-center gap-3">
               <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
                 <input value={search} onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar agentes..."
-                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all" />
+                  className="w-full bg-foreground/5 border border-border-color rounded-xl pl-9 pr-4 py-2.5 text-sm text-foreground/80 placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all" />
               </div>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
               <button onClick={() => setFilterSpec("all")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filterSpec === "all" ? "bg-blue-600 text-white" : "bg-white/5 border border-white/10 text-gray-500 hover:text-gray-300"}`}>
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filterSpec === "all" ? "bg-blue-600 text-white" : "bg-foreground/5 border border-border-color text-muted hover:text-foreground/80"}`}>
                 Todos ({agents.length})
               </button>
               {SPECIALTIES.map((s) => {
@@ -424,7 +424,7 @@ export default function AgentesPage() {
                 if (count === 0) return null;
                 return (
                   <button key={s.id} onClick={() => setFilterSpec(s.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filterSpec === s.id ? "bg-blue-600 text-white" : "bg-white/5 border border-white/10 text-gray-500 hover:text-gray-300"}`}>
+                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filterSpec === s.id ? "bg-blue-600 text-white" : "bg-foreground/5 border border-border-color text-muted hover:text-foreground/80"}`}>
                     {s.icon} {s.label} ({count})
                   </button>
                 );
@@ -434,13 +434,13 @@ export default function AgentesPage() {
 
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3, 4].map((i) => <div key={i} className="h-52 bg-white/3 rounded-2xl animate-pulse" />)}
+              {[1, 2, 3, 4].map((i) => <div key={i} className="h-52 bg-foreground/3 rounded-2xl animate-pulse" />)}
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
-              <Bot className="w-12 h-12 text-gray-700 mb-4" />
-              <p className="text-gray-400 font-medium mb-2">{search ? "Nenhum agente encontrado" : "Nenhum agente criado"}</p>
-              <p className="text-gray-600 text-sm mb-6 max-w-sm">
+              <Bot className="w-12 h-12 text-muted/60 mb-4" />
+              <p className="text-foreground/70 font-medium mb-2">{search ? "Nenhum agente encontrado" : "Nenhum agente criado"}</p>
+              <p className="text-muted/80 text-sm mb-6 max-w-sm">
                 {search ? "Tente outros termos" : "Crie agentes especializados para compor seus squads de execução"}
               </p>
               {!search && (

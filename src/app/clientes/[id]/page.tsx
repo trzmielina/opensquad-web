@@ -91,7 +91,7 @@ function KnowledgeCard({
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white/3 border border-white/5 rounded-xl p-5 group flex flex-col justify-between hover:bg-white/[0.04] hover:border-white/10 transition-all duration-300"
+        className="bg-foreground/3 border border-border-color rounded-xl p-5 group flex flex-col justify-between hover:bg-foreground/5 hover:border-border-color transition-all duration-300"
       >
         <div>
           {/* Header */}
@@ -105,19 +105,19 @@ function KnowledgeCard({
                 {meta.papel || "Público"}
               </span>
               <h4 className="font-semibold text-white text-base leading-snug">{meta.cargo || item.title}</h4>
-              <p className="text-xs text-gray-500 mt-0.5">{meta.area || "Geral"}</p>
+              <p className="text-xs text-muted mt-0.5">{meta.area || "Geral"}</p>
             </div>
             
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
               <button
                 onClick={() => onEdit(item)}
-                className="p-1.5 text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors"
+                className="p-1.5 text-muted hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors"
               >
                 <Pencil className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => onDelete(item.id)}
-                className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                className="p-1.5 text-muted hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -126,7 +126,7 @@ function KnowledgeCard({
 
           {/* Segment & Subsegment Chips */}
           <div className="flex flex-wrap gap-1.5 mb-4">
-            <span className="text-[10px] bg-white/5 border border-white/5 text-gray-400 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] bg-foreground/5 border border-border-color text-foreground/70 px-2 py-0.5 rounded-full">
               {meta.segmento || "N/A"}
             </span>
             {meta.subsegmento && meta.subsegmento !== "N/A" && (
@@ -156,25 +156,25 @@ function KnowledgeCard({
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
-                className="space-y-3.5 pt-2 border-t border-white/5 mt-3"
+                className="space-y-3.5 pt-2 border-t border-border-color mt-3"
               >
                 {/* Dores Adicionais */}
                 {meta.dores?.t2 && meta.dores.t2 !== "N/A" && (
                   <div>
                     <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wide block mb-0.5">⚠️ Dor Aguda (T2)</span>
-                    <p className="text-xs text-gray-300 leading-relaxed">{meta.dores.t2}</p>
+                    <p className="text-xs text-foreground/80 leading-relaxed">{meta.dores.t2}</p>
                   </div>
                 )}
                 {meta.dores?.t3 && meta.dores.t3 !== "N/A" && (
                   <div>
                     <span className="text-[10px] font-bold text-yellow-500/80 uppercase tracking-wide block mb-0.5">💬 Dor Consciente (T3)</span>
-                    <p className="text-xs text-gray-400 leading-relaxed">{meta.dores.t3}</p>
+                    <p className="text-xs text-foreground/70 leading-relaxed">{meta.dores.t3}</p>
                   </div>
                 )}
                 {meta.dores?.t4 && meta.dores.t4 !== "N/A" && (
                   <div>
                     <span className="text-[10px] font-bold text-blue-400/80 uppercase tracking-wide block mb-0.5">💡 Dor Inconsciente (T4)</span>
-                    <p className="text-xs text-gray-400 leading-relaxed">{meta.dores.t4}</p>
+                    <p className="text-xs text-foreground/70 leading-relaxed">{meta.dores.t4}</p>
                   </div>
                 )}
 
@@ -186,17 +186,17 @@ function KnowledgeCard({
                       <p className="text-xs text-emerald-200/90 leading-relaxed"><strong className="text-[10px] text-emerald-400">1:</strong> {meta.objetivos.t1}</p>
                     )}
                     {meta.objetivos.t2 && meta.objetivos.t2 !== "N/A" && (
-                      <p className="text-xs text-gray-300 leading-relaxed"><strong className="text-[10px] text-gray-400">2:</strong> {meta.objetivos.t2}</p>
+                      <p className="text-xs text-foreground/80 leading-relaxed"><strong className="text-[10px] text-foreground/70">2:</strong> {meta.objetivos.t2}</p>
                     )}
                     {meta.objetivos.t3 && meta.objetivos.t3 !== "N/A" && (
-                      <p className="text-xs text-gray-400 leading-relaxed"><strong className="text-[10px] text-gray-500">3:</strong> {meta.objetivos.t3}</p>
+                      <p className="text-xs text-foreground/70 leading-relaxed"><strong className="text-[10px] text-muted">3:</strong> {meta.objetivos.t3}</p>
                     )}
                   </div>
                 )}
 
                 {/* Gatilho */}
                 {meta.gatilho && meta.gatilho !== "N/A" && (
-                  <div className="bg-white/5 border border-white/5 rounded-lg p-2.5">
+                  <div className="bg-foreground/5 border border-border-color rounded-lg p-2.5">
                     <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wide block mb-0.5">⚡ Gatilho Chave</span>
                     <p className="text-xs text-indigo-200 leading-relaxed">{meta.gatilho}</p>
                   </div>
@@ -208,10 +208,10 @@ function KnowledgeCard({
 
         <div>
           {/* Products & Toggle */}
-          <div className="flex flex-col gap-3 mt-4 pt-3 border-t border-white/5">
+          <div className="flex flex-col gap-3 mt-4 pt-3 border-t border-border-color">
             {meta.produtos && meta.produtos !== "N/A" && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[9px] font-bold text-gray-600 uppercase tracking-wider">Produtos:</span>
+                <span className="text-[9px] font-bold text-muted/80 uppercase tracking-wider">Produtos:</span>
                 {meta.produtos.split("|").map((p: string) => (
                   <span key={p} className="text-[9px] bg-blue-500/10 text-blue-300 px-1.5 py-0.5 rounded border border-blue-500/20 font-medium">
                     {p.trim()}
@@ -229,7 +229,7 @@ function KnowledgeCard({
                 <ChevronDown className={`w-3 h-3 transition-transform ${expanded ? "rotate-180" : ""}`} />
               </button>
               
-              <span className="text-[10px] text-gray-600">
+              <span className="text-[10px] text-muted/80">
                 {new Date(item.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
               </span>
             </div>
@@ -243,7 +243,7 @@ function KnowledgeCard({
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white/3 border border-white/5 rounded-xl p-4 group flex flex-col justify-between"
+      className="bg-foreground/3 border border-border-color rounded-xl p-4 group flex flex-col justify-between"
     >
       <div>
         {isFile && (
@@ -262,20 +262,20 @@ function KnowledgeCard({
           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
             <button
               onClick={() => onEdit(item)}
-              className="p-1.5 text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors"
+              className="p-1.5 text-muted hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors"
             >
               <Pencil className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => onDelete(item.id)}
-              className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+              className="p-1.5 text-muted hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <div className="text-sm text-gray-400 leading-relaxed whitespace-pre-wrap break-words">
+        <div className="text-sm text-foreground/70 leading-relaxed whitespace-pre-wrap break-words">
           {expanded ? item.content : preview}
           {hasMore && !expanded && "..."}
         </div>
@@ -303,17 +303,17 @@ function KnowledgeCard({
           </a>
         )}
         {isFile && (
-          <div className="flex items-center gap-1.5 mt-3 text-[10px] text-gray-500 bg-white/3 border border-white/5 rounded-lg px-2.5 py-1.5">
-            <File className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-            <span className="truncate max-w-[200px] font-medium text-gray-300">{metadata.fileName}</span>
-            <span className="text-[9px] text-gray-600">({(metadata.fileSize / 1024).toFixed(1)} KB)</span>
+          <div className="flex items-center gap-1.5 mt-3 text-[10px] text-muted bg-foreground/3 border border-border-color rounded-lg px-2.5 py-1.5">
+            <File className="w-3.5 h-3.5 text-foreground/70 shrink-0" />
+            <span className="truncate max-w-[200px] font-medium text-foreground/80">{metadata.fileName}</span>
+            <span className="text-[9px] text-muted/80">({(metadata.fileSize / 1024).toFixed(1)} KB)</span>
           </div>
         )}
 
-        <p className="text-[10px] text-gray-600 mt-3 pt-3 border-t border-white/5 flex items-center justify-between">
+        <p className="text-[10px] text-muted/80 mt-3 pt-3 border-t border-border-color flex items-center justify-between">
           <span>{new Date(item.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}</span>
           {(isFile || isLink) && metadata.wordCount && (
-            <span className="text-[9px] text-gray-700">{metadata.wordCount} palavras</span>
+            <span className="text-[9px] text-muted/60">{metadata.wordCount} palavras</span>
           )}
         </p>
       </div>
@@ -374,32 +374,32 @@ function KnowledgeEditor({
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="bg-[#0f0f0f] border border-white/10 rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[90vh]"
+        className="bg-card border border-border-color rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[90vh]"
       >
-        <div className="flex items-center justify-between p-5 border-b border-white/5">
+        <div className="flex items-center justify-between p-5 border-b border-border-color">
           <h2 className="text-base font-semibold text-white">
             {item ? "Editar" : "Adicionar"} — {tabLabel}
           </h2>
-          <button onClick={onClose} className="p-1.5 text-gray-500 hover:text-white transition-colors">
+          <button onClick={onClose} className="p-1.5 text-muted hover:text-white transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           <div>
-            <label className="text-xs font-medium text-gray-400 block mb-1.5">Título *</label>
+            <label className="text-xs font-medium text-foreground/70 block mb-1.5">Título *</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={`Ex: ${type === "brandbook" ? "Missão e Valores" : type === "voice" ? "Tom Informal e Descontraído" : type === "audience" ? "Diretor Industrial (Decisor)" : "Referências Visuais"}`}
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all"
+              className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-2.5 text-sm text-foreground placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-medium text-gray-400">Conteúdo *</label>
-              <span className="text-xs text-gray-600">{content.length} caracteres</span>
+              <label className="text-xs font-medium text-foreground/70">Conteúdo *</label>
+              <span className="text-xs text-muted/80">{content.length} caracteres</span>
             </div>
             <textarea
               value={content}
@@ -418,15 +418,15 @@ function KnowledgeEditor({
                   ? "Mapeamento completo da persona (Dores, objetivos, gatilhos, cargo, segmento...)"
                   : "Informações relevantes sobre o cliente..."
               }
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all resize-none leading-relaxed"
+              className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-3 text-sm text-foreground placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all resize-none leading-relaxed"
             />
           </div>
         </div>
 
-        <div className="flex gap-3 p-5 border-t border-white/5">
+        <div className="flex gap-3 p-5 border-t border-border-color">
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2.5 border border-white/10 text-gray-400 hover:text-white rounded-xl text-sm transition-colors"
+            className="flex-1 px-4 py-2.5 border border-border-color text-foreground/70 hover:text-white rounded-xl text-sm transition-colors"
           >
             Cancelar
           </button>
@@ -570,29 +570,29 @@ function KnowledgeImporter({
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="bg-[#0c0c0c] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col relative"
+        className="bg-card border border-border-color rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col relative"
       >
         <div className="absolute top-0 left-1/4 right-1/4 h-[1px] bg-gradient-to-r from-transparent via-blue-500/50 to-transparent pointer-events-none" />
 
-        <div className="flex items-center justify-between p-5 border-b border-white/5">
+        <div className="flex items-center justify-between p-5 border-b border-border-color">
           <div>
             <h2 className="text-base font-semibold text-white flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-blue-400" />
               Importação Inteligente — {tabLabel}
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">Adicione documentos ou links para processar em texto.</p>
+            <p className="text-xs text-muted mt-0.5">Adicione documentos ou links para processar em texto.</p>
           </div>
-          <button onClick={onClose} disabled={loading} className="p-1.5 text-gray-500 hover:text-white transition-colors disabled:opacity-50">
+          <button onClick={onClose} disabled={loading} className="p-1.5 text-muted hover:text-white transition-colors disabled:opacity-50">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {!loading && (
-          <div className="flex p-1 bg-white/3 border-b border-white/5 gap-1">
+          <div className="flex p-1 bg-foreground/3 border-b border-border-color gap-1">
             <button
               onClick={() => { setActiveMode("file"); setErrorMsg(""); }}
               className={`flex-1 py-2 text-xs font-medium rounded-lg transition-all ${
-                activeMode === "file" ? "bg-white/5 text-white" : "text-gray-500 hover:text-gray-300"
+                activeMode === "file" ? "bg-foreground/5 text-white" : "text-muted hover:text-foreground/80"
               }`}
             >
               Anexar Arquivo (PDF, XLS, DOCX)
@@ -600,7 +600,7 @@ function KnowledgeImporter({
             <button
               onClick={() => { setActiveMode("link"); setErrorMsg(""); }}
               className={`flex-1 py-2 text-xs font-medium rounded-lg transition-all ${
-                activeMode === "link" ? "bg-white/5 text-white" : "text-gray-500 hover:text-gray-300"
+                activeMode === "link" ? "bg-foreground/5 text-white" : "text-muted hover:text-foreground/80"
               }`}
             >
               Link Externo (URL)
@@ -627,7 +627,7 @@ function KnowledgeImporter({
             <>
               {loading ? (
                 <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-                  <div className="relative w-48 h-28 bg-white/3 border border-white/10 rounded-2xl overflow-hidden flex items-center justify-center">
+                  <div className="relative w-48 h-28 bg-foreground/3 border border-border-color rounded-2xl overflow-hidden flex items-center justify-center">
                     <motion.div
                       animate={{ y: [0, 112, 0] }}
                       transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
@@ -652,7 +652,7 @@ function KnowledgeImporter({
                       <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
                       {statusText}
                     </p>
-                    <p className="text-[10px] text-gray-500 mt-1">Isso pode levar alguns segundos dependendo do tamanho.</p>
+                    <p className="text-[10px] text-muted mt-1">Isso pode levar alguns segundos dependendo do tamanho.</p>
                   </div>
                 </div>
               ) : (
@@ -666,8 +666,8 @@ function KnowledgeImporter({
                         dragOver
                           ? "border-blue-500 bg-blue-500/5"
                           : selectedFile
-                          ? "border-white/20 bg-white/3"
-                          : "border-white/10 hover:border-white/20 bg-white/[0.01] hover:bg-white/3"
+                          ? "border-border-color bg-foreground/3"
+                          : "border-border-color hover:border-border-color bg-foreground/3 hover:bg-foreground/3"
                       }`}
                     >
                       <input
@@ -680,7 +680,7 @@ function KnowledgeImporter({
                       <label htmlFor="file-upload" className="cursor-pointer w-full h-full flex flex-col items-center">
                         {selectedFile ? (
                           <div className="flex flex-col items-center gap-3">
-                            <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
+                            <div className="p-3 bg-foreground/5 rounded-2xl border border-border-color">
                               {selectedFile.name.endsWith(".pdf") ? (
                                 <File className="w-8 h-8 text-rose-500" />
                               ) : selectedFile.name.endsWith(".docx") ? (
@@ -691,18 +691,18 @@ function KnowledgeImporter({
                             </div>
                             <div>
                               <p className="text-xs font-semibold text-white max-w-[250px] truncate">{selectedFile.name}</p>
-                              <p className="text-[10px] text-gray-500 mt-0.5">({(selectedFile.size / 1024).toFixed(1)} KB)</p>
+                              <p className="text-[10px] text-muted mt-0.5">({(selectedFile.size / 1024).toFixed(1)} KB)</p>
                             </div>
                             <span className="text-[10px] text-blue-400 hover:text-blue-300 font-medium underline mt-1">Alterar arquivo</span>
                           </div>
                         ) : (
                           <>
-                            <div className="p-3 bg-white/5 rounded-2xl border border-white/10 group-hover:scale-105 transition-transform duration-300 mb-4">
-                              <UploadCloud className="w-6 h-6 text-gray-400 group-hover:text-white transition-colors" />
+                            <div className="p-3 bg-foreground/5 rounded-2xl border border-border-color group-hover:scale-105 transition-transform duration-300 mb-4">
+                              <UploadCloud className="w-6 h-6 text-foreground/70 group-hover:text-white transition-colors" />
                             </div>
                             <p className="text-xs font-semibold text-white mb-1">Arrastar e soltar arquivo</p>
-                            <p className="text-[10px] text-gray-500 max-w-[220px]">Suporta documentos PDF, Excel (.xls, .xlsx) ou Word (.docx)</p>
-                            <span className="mt-4 px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-[10px] font-medium text-gray-400 group-hover:bg-white/10 group-hover:text-white transition-all">
+                            <p className="text-[10px] text-muted max-w-[220px]">Suporta documentos PDF, Excel (.xls, .xlsx) ou Word (.docx)</p>
+                            <span className="mt-4 px-3 py-1.5 bg-foreground/5 border border-border-color rounded-lg text-[10px] font-medium text-foreground/70 group-hover:bg-foreground/10 group-hover:text-white transition-all">
                               Selecionar no Computador
                             </span>
                           </>
@@ -712,18 +712,18 @@ function KnowledgeImporter({
                   ) : (
                     <div className="space-y-4 py-4">
                       <div>
-                        <label className="text-xs font-medium text-gray-400 block mb-1.5">Endereço da Página Web (URL) *</label>
+                        <label className="text-xs font-medium text-foreground/70 block mb-1.5">Endereço da Página Web (URL) *</label>
                         <div className="relative">
-                          <Link2 className="w-4 h-4 text-gray-500 absolute left-4 top-1/2 -translate-y-1/2" />
+                          <Link2 className="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2" />
                           <input
                             type="url"
                             value={url}
                             onChange={(e) => setUrl(e.target.value)}
                             placeholder="https://exemplo.com/diretrizes-da-marca"
-                            className="w-full bg-white/5 border border-white/10 rounded-xl pl-11 pr-4 py-3 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all"
+                            className="w-full bg-foreground/5 border border-border-color rounded-xl pl-11 pr-4 py-3 text-xs text-foreground placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all"
                           />
                         </div>
-                        <p className="text-[10px] text-gray-500 mt-1.5">Nosso robô extrairá todo o texto legível da página, removendo anúncios, menus e rodapés.</p>
+                        <p className="text-[10px] text-muted mt-1.5">Nosso robô extrairá todo o texto legível da página, removendo anúncios, menus e rodapés.</p>
                       </div>
                     </div>
                   )}
@@ -734,10 +734,10 @@ function KnowledgeImporter({
         </div>
 
         {!successMsg && !loading && (
-          <div className="flex gap-3 p-5 border-t border-white/5">
+          <div className="flex gap-3 p-5 border-t border-border-color">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 border border-white/10 text-gray-400 hover:text-white rounded-xl text-xs font-medium transition-colors"
+              className="flex-1 px-4 py-2.5 border border-border-color text-foreground/70 hover:text-white rounded-xl text-xs font-medium transition-colors"
             >
               Cancelar
             </button>
@@ -840,8 +840,8 @@ function KnowledgeTab({ clientId, type }: { clientId: string; type: string }) {
       {/* Cabeçalho da aba com Busca */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <p className="text-sm text-gray-400">{tab?.description}</p>
-          <p className="text-xs text-gray-600 mt-0.5">
+          <p className="text-sm text-foreground/70">{tab?.description}</p>
+          <p className="text-xs text-muted/80 mt-0.5">
             {filteredItems.length} {filteredItems.length === 1 ? "item" : "itens"} {searchQuery ? "encontrados" : "cadastrados"}
           </p>
         </div>
@@ -849,18 +849,18 @@ function KnowledgeTab({ clientId, type }: { clientId: string; type: string }) {
         <div className="flex flex-wrap items-center gap-3">
           {type === "audience" && items.length > 0 && (
             <div className="relative">
-              <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(12); }}
                 placeholder="Buscar por cargo, segmento, dor..."
-                className="w-64 bg-white/5 border border-white/10 rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50 transition-all"
+                className="w-64 bg-foreground/5 border border-border-color rounded-xl pl-9 pr-8 py-2 text-xs text-foreground placeholder-gray-500 focus:outline-none focus:border-blue-500/50 transition-all"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white text-[10px] font-medium"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-white text-[10px] font-medium"
                 >
                   Limpar
                 </button>
@@ -877,7 +877,7 @@ function KnowledgeTab({ clientId, type }: { clientId: string; type: string }) {
           
           <button
             onClick={() => { setEditingItem(undefined); setShowEditor(true); }}
-            className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white text-xs font-semibold rounded-xl transition-all"
+            className="flex items-center gap-2 px-4 py-2 bg-foreground/5 hover:bg-foreground/10 border border-border-color text-foreground/80 hover:text-white text-xs font-semibold rounded-xl transition-all"
           >
             <Plus className="w-3.5 h-3.5" /> Adicionar Manual
           </button>
@@ -886,15 +886,15 @@ function KnowledgeTab({ clientId, type }: { clientId: string; type: string }) {
 
       {loading ? (
         <div className="space-y-3">
-          {[1, 2].map((i) => <div key={i} className="h-32 bg-white/3 rounded-xl animate-pulse" />)}
+          {[1, 2].map((i) => <div key={i} className="h-32 bg-foreground/3 rounded-xl animate-pulse" />)}
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-white/10 rounded-2xl">
-          {tab && <tab.icon className="w-8 h-8 text-gray-700 mb-3" />}
-          <p className="text-gray-500 text-sm mb-2">
+        <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-border-color rounded-2xl">
+          {tab && <tab.icon className="w-8 h-8 text-muted/60 mb-3" />}
+          <p className="text-muted text-sm mb-2">
             {searchQuery ? "Nenhuma persona encontrada para a sua busca" : `Nenhum conteúdo de ${tab?.label} cadastrado`}
           </p>
-          <p className="text-gray-700 text-xs mb-5 max-w-xs">
+          <p className="text-muted/60 text-xs mb-5 max-w-xs">
             {searchQuery 
               ? "Tente buscar usando termos mais gerais ou limpe a busca atual."
               : `Adicione informações de ${tab?.description?.toLowerCase()} para que os squads utilizem como contexto`
@@ -910,7 +910,7 @@ function KnowledgeTab({ clientId, type }: { clientId: string; type: string }) {
               </button>
               <button
                 onClick={() => setShowImporter(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white text-xs font-semibold rounded-xl transition-all"
+                className="flex items-center gap-2 px-4 py-2 bg-foreground/5 hover:bg-foreground/10 border border-border-color text-foreground/80 hover:text-white text-xs font-semibold rounded-xl transition-all"
               >
                 <Link2 className="w-3.5 h-3.5" /> Importar Arquivo/Link
               </button>
@@ -934,7 +934,7 @@ function KnowledgeTab({ clientId, type }: { clientId: string; type: string }) {
         <div className="flex justify-center mt-8">
           <button
             onClick={() => setVisibleCount((prev) => prev + 12)}
-            className="px-6 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white text-xs font-semibold rounded-xl transition-all shadow-lg hover:shadow-blue-500/5"
+            className="px-6 py-2.5 bg-foreground/5 hover:bg-foreground/10 border border-border-color text-foreground/80 hover:text-white text-xs font-semibold rounded-xl transition-all shadow-lg hover:shadow-blue-500/5"
           >
             Carregar mais personas (+12)
           </button>
@@ -1125,10 +1125,10 @@ function SocialTab({ clientId }: { clientId: string }) {
         
         {/* Lado Esquerdo: Seletor de Redes e Input de URL */}
         <div className="xl:col-span-2 space-y-6">
-          <div className="bg-white/3 border border-white/5 rounded-2xl p-6 space-y-6">
+          <div className="bg-foreground/3 border border-border-color rounded-2xl p-6 space-y-6">
             <div>
               <h3 className="text-base font-semibold text-white mb-1">Nova Sincronização</h3>
-              <p className="text-xs text-gray-500">Selecione o canal corporativo e insira a URL do perfil do cliente para importar o feed.</p>
+              <p className="text-xs text-muted">Selecione o canal corporativo e insira a URL do perfil do cliente para importar o feed.</p>
             </div>
 
             {/* Plataformas */}
@@ -1140,14 +1140,14 @@ function SocialTab({ clientId }: { clientId: string }) {
                 className={`relative flex flex-col items-center justify-center p-5 rounded-xl border text-center transition-all duration-300 ${
                   selectedPlatform === "linkedin"
                     ? "bg-[#0077b5]/10 border-[#0077b5] text-white shadow-[0_0_15px_rgba(0,119,181,0.15)]"
-                    : "bg-white/3 border-white/5 text-gray-400 hover:bg-white/5 hover:border-white/10"
+                    : "bg-foreground/3 border-border-color text-foreground/70 hover:bg-foreground/5 hover:border-border-color"
                 }`}
               >
-                <div className={`p-2.5 rounded-lg mb-2.5 ${selectedPlatform === "linkedin" ? "bg-[#0077b5] text-white" : "bg-white/5 text-gray-400"}`}>
+                <div className={`p-2.5 rounded-lg mb-2.5 ${selectedPlatform === "linkedin" ? "bg-[#0077b5] text-white" : "bg-foreground/5 text-foreground/70"}`}>
                   <LinkedinIcon className="w-5 h-5" />
                 </div>
                 <span className="text-xs font-semibold">LinkedIn</span>
-                <span className="text-[10px] text-gray-600 mt-1">Posts corporativos</span>
+                <span className="text-[10px] text-muted/80 mt-1">Posts corporativos</span>
               </button>
 
               {/* Instagram */}
@@ -1157,14 +1157,14 @@ function SocialTab({ clientId }: { clientId: string }) {
                 className={`relative flex flex-col items-center justify-center p-5 rounded-xl border text-center transition-all duration-300 ${
                   selectedPlatform === "instagram"
                     ? "bg-rose-500/10 border-rose-500 text-white shadow-[0_0_15px_rgba(244,63,94,0.15)]"
-                    : "bg-white/3 border-white/5 text-gray-400 hover:bg-white/5 hover:border-white/10"
+                    : "bg-foreground/3 border-border-color text-foreground/70 hover:bg-foreground/5 hover:border-border-color"
                 }`}
               >
-                <div className={`p-2.5 rounded-lg mb-2.5 ${selectedPlatform === "instagram" ? "bg-gradient-to-tr from-amber-500 to-rose-500 text-white" : "bg-white/5 text-gray-400"}`}>
+                <div className={`p-2.5 rounded-lg mb-2.5 ${selectedPlatform === "instagram" ? "bg-gradient-to-tr from-amber-500 to-rose-500 text-white" : "bg-foreground/5 text-foreground/70"}`}>
                   <InstagramIcon className="w-5 h-5" />
                 </div>
                 <span className="text-xs font-semibold">Instagram</span>
-                <span className="text-[10px] text-gray-600 mt-1">Imagens e legendas</span>
+                <span className="text-[10px] text-muted/80 mt-1">Imagens e legendas</span>
               </button>
 
               {/* TikTok */}
@@ -1174,23 +1174,23 @@ function SocialTab({ clientId }: { clientId: string }) {
                 className={`relative flex flex-col items-center justify-center p-5 rounded-xl border text-center transition-all duration-300 ${
                   selectedPlatform === "tiktok"
                     ? "bg-cyan-500/10 border-cyan-500 text-white shadow-[0_0_15px_rgba(6,182,212,0.15)]"
-                    : "bg-white/3 border-white/5 text-gray-400 hover:bg-white/5 hover:border-white/10"
+                    : "bg-foreground/3 border-border-color text-foreground/70 hover:bg-foreground/5 hover:border-border-color"
                 }`}
               >
-                <div className={`p-2.5 rounded-lg mb-2.5 ${selectedPlatform === "tiktok" ? "bg-zinc-800 text-white" : "bg-white/5 text-gray-400"}`}>
+                <div className={`p-2.5 rounded-lg mb-2.5 ${selectedPlatform === "tiktok" ? "bg-zinc-800 text-white" : "bg-foreground/5 text-foreground/70"}`}>
                   <TikTokIcon className="w-5 h-5 text-cyan-400" />
                 </div>
                 <span className="text-xs font-semibold">TikTok</span>
-                <span className="text-[10px] text-gray-600 mt-1">Vídeos curtos e trends</span>
+                <span className="text-[10px] text-muted/80 mt-1">Vídeos curtos e trends</span>
               </button>
             </div>
 
             {/* Input URL */}
             <form onSubmit={handleSync} className="space-y-4">
               <div>
-                <label className="text-xs font-medium text-gray-400 block mb-1.5">URL do Perfil / Canal *</label>
+                <label className="text-xs font-medium text-foreground/70 block mb-1.5">URL do Perfil / Canal *</label>
                 <div className="relative">
-                  <Link2 className="w-4 h-4 text-gray-500 absolute left-4 top-1/2 -translate-y-1/2" />
+                  <Link2 className="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2" />
                   <input
                     type="url"
                     required
@@ -1203,7 +1203,7 @@ function SocialTab({ clientId }: { clientId: string }) {
                         ? "https://instagram.com/nome_do_perfil"
                         : "https://tiktok.com/@nome_do_usuario"
                     }
-                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all"
+                    className="w-full bg-foreground/5 border border-border-color rounded-xl pl-11 pr-4 py-3 text-sm text-foreground placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all"
                   />
                 </div>
               </div>
@@ -1233,21 +1233,21 @@ function SocialTab({ clientId }: { clientId: string }) {
 
         {/* Lado Direito: Histórico de Sincronizações */}
         <div className="xl:col-span-1">
-          <div className="bg-white/3 border border-white/5 rounded-2xl p-6 h-full flex flex-col">
+          <div className="bg-foreground/3 border border-border-color rounded-2xl p-6 h-full flex flex-col">
             <div className="mb-4">
               <h3 className="text-base font-semibold text-white mb-1">Histórico</h3>
-              <p className="text-xs text-gray-500">Últimas importações para esta conta.</p>
+              <p className="text-xs text-muted">Últimas importações para esta conta.</p>
             </div>
 
             <div className="flex-1 overflow-y-auto max-h-[300px] xl:max-h-none space-y-4">
               {loading ? (
                 <div className="flex items-center justify-center py-10">
-                  <Loader2 className="w-6 h-6 text-gray-700 animate-spin" />
+                  <Loader2 className="w-6 h-6 text-muted/60 animate-spin" />
                 </div>
               ) : imports.length === 0 ? (
-                <div className="flex flex-col items-center justify-center text-center py-12 border border-dashed border-white/5 rounded-xl">
-                  <History className="w-6 h-6 text-gray-700 mb-2" />
-                  <p className="text-xs text-gray-600">Nenhuma sincronização realizada.</p>
+                <div className="flex flex-col items-center justify-center text-center py-12 border border-dashed border-border-color rounded-xl">
+                  <History className="w-6 h-6 text-muted/60 mb-2" />
+                  <p className="text-xs text-muted/80">Nenhuma sincronização realizada.</p>
                 </div>
               ) : (
                 imports.map((imp) => {
@@ -1255,7 +1255,7 @@ function SocialTab({ clientId }: { clientId: string }) {
                   const postCount = imp.raw_data?.posts?.length || 0;
                   
                   return (
-                    <div key={imp.id} className="p-3.5 bg-white/3 border border-white/5 rounded-xl flex items-center justify-between gap-3 hover:bg-white/[0.05] transition-all">
+                    <div key={imp.id} className="p-3.5 bg-foreground/3 border border-border-color rounded-xl flex items-center justify-between gap-3 hover:bg-foreground/5 transition-all">
                       <div className="flex items-center gap-3">
                         <div className={`p-2 rounded-lg ${
                           imp.platform === "linkedin"
@@ -1275,11 +1275,11 @@ function SocialTab({ clientId }: { clientId: string }) {
                         <div>
                           <div className="flex items-center gap-1.5">
                             <span className="text-xs font-semibold text-white uppercase">{imp.platform}</span>
-                            <span className="text-[10px] bg-white/5 text-gray-400 px-1.5 py-0.2 rounded-full">
+                            <span className="text-[10px] bg-foreground/5 text-foreground/70 px-1.5 py-0.2 rounded-full">
                               {postCount} posts
                             </span>
                           </div>
-                          <p className="text-[10px] text-gray-500 mt-0.5">
+                          <p className="text-[10px] text-muted mt-0.5">
                             Por {importedByName} em {new Date(imp.processed_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                           </p>
                         </div>
@@ -1287,7 +1287,7 @@ function SocialTab({ clientId }: { clientId: string }) {
 
                       <button
                         onClick={() => handleDelete(imp.id)}
-                        className="p-1.5 text-gray-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors shrink-0"
+                        className="p-1.5 text-muted/80 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1302,18 +1302,18 @@ function SocialTab({ clientId }: { clientId: string }) {
 
       {/* Grid Inferior: Visualização do Feed Integrado */}
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-color pb-4">
           <div>
             <h3 className="text-base font-semibold text-white mb-1">Visualizador de Feed Acumulado</h3>
-            <p className="text-xs text-gray-500">Estas postagens servem como tom de voz e estrutura criativa para os squads.</p>
+            <p className="text-xs text-muted">Estas postagens servem como tom de voz e estrutura criativa para os squads.</p>
           </div>
 
           {/* Filtros de Visualização */}
-          <div className="flex items-center gap-1.5 bg-white/3 border border-white/5 p-1 rounded-xl shrink-0">
+          <div className="flex items-center gap-1.5 bg-foreground/3 border border-border-color p-1 rounded-xl shrink-0">
             <button
               onClick={() => setFeedFilter("all")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                feedFilter === "all" ? "bg-white/10 text-white" : "text-gray-500 hover:text-gray-300"
+                feedFilter === "all" ? "bg-foreground/10 text-white" : "text-muted hover:text-foreground/80"
               }`}
             >
               Todos
@@ -1321,7 +1321,7 @@ function SocialTab({ clientId }: { clientId: string }) {
             <button
               onClick={() => setFeedFilter("linkedin")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                feedFilter === "linkedin" ? "bg-[#0077b5]/20 text-[#0077b5] font-bold" : "text-gray-500 hover:text-gray-300"
+                feedFilter === "linkedin" ? "bg-[#0077b5]/20 text-[#0077b5] font-bold" : "text-muted hover:text-foreground/80"
               }`}
             >
               LinkedIn
@@ -1329,7 +1329,7 @@ function SocialTab({ clientId }: { clientId: string }) {
             <button
               onClick={() => setFeedFilter("instagram")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                feedFilter === "instagram" ? "bg-rose-500/20 text-rose-400 font-bold" : "text-gray-500 hover:text-gray-300"
+                feedFilter === "instagram" ? "bg-rose-500/20 text-rose-400 font-bold" : "text-muted hover:text-foreground/80"
               }`}
             >
               Instagram
@@ -1337,7 +1337,7 @@ function SocialTab({ clientId }: { clientId: string }) {
             <button
               onClick={() => setFeedFilter("tiktok")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                feedFilter === "tiktok" ? "bg-cyan-500/20 text-cyan-400 font-bold" : "text-gray-500 hover:text-gray-300"
+                feedFilter === "tiktok" ? "bg-cyan-500/20 text-cyan-400 font-bold" : "text-muted hover:text-foreground/80"
               }`}
             >
               TikTok
@@ -1346,10 +1346,10 @@ function SocialTab({ clientId }: { clientId: string }) {
         </div>
 
         {filteredPosts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-20 border border-dashed border-white/10 rounded-2xl">
-            <Share2 className="w-8 h-8 text-gray-700 mb-3" />
-            <p className="text-gray-500 text-sm mb-1">Nenhum post disponível para exibição.</p>
-            <p className="text-gray-700 text-xs max-w-xs">Sincronize uma das redes sociais do cliente acima para começar a preencher o feed de referências.</p>
+          <div className="flex flex-col items-center justify-center text-center py-20 border border-dashed border-border-color rounded-2xl">
+            <Share2 className="w-8 h-8 text-muted/60 mb-3" />
+            <p className="text-muted text-sm mb-1">Nenhum post disponível para exibição.</p>
+            <p className="text-muted/60 text-xs max-w-xs">Sincronize uma das redes sociais do cliente acima para começar a preencher o feed de referências.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1372,7 +1372,7 @@ function SocialTab({ clientId }: { clientId: string }) {
                 >
                   <div>
                     {/* Header do Post */}
-                    <div className="p-4 border-b border-white/5 flex items-center justify-between gap-3">
+                    <div className="p-4 border-b border-border-color flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
                         <div className={`p-1.5 rounded-lg ${
                           isLinkedin ? "bg-[#0077b5]/10 text-[#0077b5]" : isInstagram ? "bg-rose-500/10 text-rose-400" : "bg-cyan-500/10 text-cyan-400"
@@ -1385,19 +1385,19 @@ function SocialTab({ clientId }: { clientId: string }) {
                             <TikTokIcon className="w-3.5 h-3.5" />
                           )}
                         </div>
-                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                        <span className="text-[10px] font-bold text-muted uppercase tracking-wider">
                           {post.platform}
                         </span>
                       </div>
                       
-                      <span className="text-[10px] text-gray-600">
+                      <span className="text-[10px] text-muted/80">
                         {new Date(post.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
                       </span>
                     </div>
 
                     {/* Imagem do Post (se houver) */}
                     {post.imageUrl && (
-                      <div className="aspect-video w-full bg-zinc-900 overflow-hidden border-b border-white/5 relative">
+                      <div className="aspect-video w-full bg-zinc-900 overflow-hidden border-b border-border-color relative">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={post.imageUrl}
@@ -1412,7 +1412,7 @@ function SocialTab({ clientId }: { clientId: string }) {
                       {post.title && post.title !== "Post Importado" && (
                         <h4 className="text-xs font-semibold text-white mb-2 leading-snug">{post.title}</h4>
                       )}
-                      <p className="text-xs text-gray-400 leading-relaxed whitespace-pre-wrap line-clamp-6 group-hover:line-clamp-none transition-all duration-300">
+                      <p className="text-xs text-foreground/70 leading-relaxed whitespace-pre-wrap line-clamp-6 group-hover:line-clamp-none transition-all duration-300">
                         {post.caption}
                       </p>
                     </div>
@@ -1420,7 +1420,7 @@ function SocialTab({ clientId }: { clientId: string }) {
 
                   {/* Rodapé: Estatísticas de Engajamento */}
                   <div className="p-4 pt-0 border-t border-transparent flex items-center justify-between">
-                    <div className="flex items-center gap-3 text-[10px] font-medium text-gray-500">
+                    <div className="flex items-center gap-3 text-[10px] font-medium text-muted">
                       <span className="flex items-center gap-1">
                         <Heart className="w-3.5 h-3.5 text-rose-500/80 fill-rose-500/10" />
                         {post.likes.toLocaleString()}
@@ -1436,7 +1436,7 @@ function SocialTab({ clientId }: { clientId: string }) {
                         href={post.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[10px] text-gray-600 hover:text-white flex items-center gap-1 transition-colors"
+                        className="text-[10px] text-muted/80 hover:text-white flex items-center gap-1 transition-colors"
                       >
                         <ExternalLink className="w-3 h-3" />
                         Ver post
@@ -1492,7 +1492,7 @@ export default function ClientDetailPage() {
   const initials = client?.name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
 
   return (
-    <div className="flex h-screen bg-[#050505] overflow-hidden">
+    <div className="flex h-screen bg-background overflow-hidden">
       <GHSidebar user={user} onLogout={handleLogout} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -1508,17 +1508,17 @@ export default function ClientDetailPage() {
               <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
             </div>
           ) : !client ? (
-            <div className="flex flex-col items-center justify-center h-64 text-gray-500">
+            <div className="flex flex-col items-center justify-center h-64 text-muted">
               <p>Cliente não encontrado</p>
               <button onClick={() => router.push("/clientes")} className="mt-3 text-blue-400 text-sm">← Voltar</button>
             </div>
           ) : (
             <>
               {/* Header do cliente */}
-              <div className="px-8 pt-6 pb-0 border-b border-white/5">
+              <div className="px-8 pt-6 pb-0 border-b border-border-color">
                 <button
                   onClick={() => router.push("/clientes")}
-                  className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-300 mb-5 transition-colors"
+                  className="flex items-center gap-2 text-sm text-muted hover:text-foreground/80 mb-5 transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" /> Todos os clientes
                 </button>
@@ -1534,7 +1534,7 @@ export default function ClientDetailPage() {
 
                   <div className="flex-1">
                     <h1 className="text-2xl font-bold text-white mb-1">{client.name}</h1>
-                    <div className="flex items-center gap-4 text-sm text-gray-500">
+                    <div className="flex items-center gap-4 text-sm text-muted">
                       {client.industry && (
                         <span className="flex items-center gap-1.5">
                           <Building2 className="w-3.5 h-3.5" /> {client.industry}
@@ -1574,7 +1574,7 @@ export default function ClientDetailPage() {
                       className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-all ${
                         activeTab === tab.id
                           ? "text-blue-400 border-blue-500"
-                          : "text-gray-500 border-transparent hover:text-gray-300 hover:border-white/10"
+                          : "text-muted border-transparent hover:text-foreground/80 hover:border-border-color"
                       }`}
                     >
                       <tab.icon className="w-3.5 h-3.5" />

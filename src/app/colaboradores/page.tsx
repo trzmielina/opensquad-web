@@ -51,7 +51,7 @@ function CollaboratorCard({ collab, onEdit, onToggle, onRemove, isCurrentUser }:
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`flex items-center gap-4 p-4 bg-white/3 border border-white/5 rounded-2xl hover:border-white/10 transition-all group ${!collab.is_active ? "opacity-50" : ""}`}
+      className={`flex items-center gap-4 p-4 bg-foreground/3 border border-border-color rounded-2xl hover:border-border-color transition-all group ${!collab.is_active ? "opacity-50" : ""}`}
     >
       {/* Avatar */}
       <div className="relative shrink-0">
@@ -75,7 +75,7 @@ function CollaboratorCard({ collab, onEdit, onToggle, onRemove, isCurrentUser }:
       </div>
 
       {/* Status */}
-      <div className="text-xs text-gray-600 hidden md:block shrink-0">
+      <div className="text-xs text-muted/80 hidden md:block shrink-0">
         {new Date(collab.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}
       </div>
 
@@ -83,16 +83,16 @@ function CollaboratorCard({ collab, onEdit, onToggle, onRemove, isCurrentUser }:
       {!isCurrentUser && (
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
           <button onClick={() => onToggle(collab.id, !collab.is_active)}
-            className={`p-1.5 rounded-lg transition-colors ${collab.is_active ? "text-emerald-500 hover:bg-emerald-500/10" : "text-gray-600 hover:bg-white/5"}`}
+            className={`p-1.5 rounded-lg transition-colors ${collab.is_active ? "text-emerald-500 hover:bg-emerald-500/10" : "text-muted/80 hover:bg-foreground/5"}`}
             title={collab.is_active ? "Desativar" : "Ativar"}>
             {collab.is_active ? <UserCheck className="w-3.5 h-3.5" /> : <UserX className="w-3.5 h-3.5" />}
           </button>
           <button onClick={() => onEdit(collab)}
-            className="p-1.5 text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors">
+            className="p-1.5 text-muted hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors">
             <Pencil className="w-3.5 h-3.5" />
           </button>
           <button onClick={() => onRemove(collab.id)}
-            className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
+            className="p-1.5 text-muted hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -123,17 +123,17 @@ function EditRoleModal({ collab, onClose, onSaved }: {
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-[#0f0f0f] border border-white/10 rounded-2xl w-full max-w-md shadow-2xl"
+        className="bg-card border border-border-color rounded-2xl w-full max-w-md shadow-2xl"
       >
-        <div className="flex items-center justify-between p-5 border-b border-white/5">
+        <div className="flex items-center justify-between p-5 border-b border-border-color">
           <h2 className="text-base font-semibold text-white">Alterar Papel — {collab.full_name}</h2>
-          <button onClick={onClose} className="p-1.5 text-gray-500 hover:text-white transition-colors"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="p-1.5 text-muted hover:text-white transition-colors"><X className="w-4 h-4" /></button>
         </div>
 
         <div className="p-5 space-y-3">
           {ROLES.map((r) => (
             <button key={r.id} onClick={() => setRole(r.id)}
-              className={`w-full flex items-center gap-3 p-3.5 rounded-xl border transition-all ${role === r.id ? r.color : "bg-white/3 border-white/5 text-gray-500 hover:border-white/10"}`}>
+              className={`w-full flex items-center gap-3 p-3.5 rounded-xl border transition-all ${role === r.id ? r.color : "bg-foreground/3 border-border-color text-muted hover:border-border-color"}`}>
               <r.icon className="w-5 h-5 shrink-0" />
               <div className="text-left flex-1">
                 <p className="text-sm font-medium">{r.label}</p>
@@ -145,7 +145,7 @@ function EditRoleModal({ collab, onClose, onSaved }: {
 
           <div className="flex gap-3 pt-2">
             <button onClick={onClose}
-              className="flex-1 px-4 py-2.5 border border-white/10 text-gray-400 hover:text-white rounded-xl text-sm transition-colors">
+              className="flex-1 px-4 py-2.5 border border-border-color text-foreground/70 hover:text-white rounded-xl text-sm transition-colors">
               Cancelar
             </button>
             <button onClick={handleSave} disabled={loading}
@@ -171,20 +171,20 @@ function InvitePanel({ orgId }: { orgId: string }) {
   };
 
   return (
-    <div className="bg-white/3 border border-white/5 rounded-2xl p-5 mb-6">
+    <div className="bg-foreground/3 border border-border-color rounded-2xl p-5 mb-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="text-sm font-semibold text-white mb-1">Convidar Colaboradores</h3>
-          <p className="text-xs text-gray-500 max-w-md">
+          <p className="text-xs text-muted max-w-md">
             Compartilhe o link abaixo com sua equipe. Após o primeiro login com Google, acesse o SQL Editor do Supabase e atualize o <code className="text-blue-400">org_id</code> do novo usuário.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <div className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-gray-500 font-mono max-w-xs truncate">
+          <div className="bg-foreground/5 border border-border-color rounded-lg px-3 py-2 text-xs text-muted font-mono max-w-xs truncate">
             {inviteUrl || "Carregando..."}
           </div>
           <button onClick={handleCopy}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg transition-all ${copied ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400" : "bg-white/5 border border-white/10 text-gray-400 hover:text-white"}`}>
+            className={`flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg transition-all ${copied ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400" : "bg-foreground/5 border border-border-color text-foreground/70 hover:text-white"}`}>
             {copied ? <><Check className="w-3.5 h-3.5" /> Copiado!</> : <>Copiar link</>}
           </button>
         </div>
@@ -258,7 +258,7 @@ export default function ColaboradoresPage() {
   const activeCount = collaborators.filter((c) => c.is_active).length;
 
   return (
-    <div className="flex h-screen bg-[#050505] overflow-hidden">
+    <div className="flex h-screen bg-background overflow-hidden">
       <GHSidebar user={user} onLogout={handleLogout} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -279,7 +279,7 @@ export default function ColaboradoresPage() {
               { label: "Membros", count: memberCount, color: "text-blue-400", bg: "bg-blue-500/10 border-blue-500/20" },
             ].map((stat) => (
               <div key={stat.label} className={`flex items-center justify-between p-4 rounded-2xl border ${stat.bg}`}>
-                <span className="text-sm text-gray-400">{stat.label}</span>
+                <span className="text-sm text-foreground/70">{stat.label}</span>
                 <span className={`text-2xl font-bold ${stat.color}`}>{stat.count}</span>
               </div>
             ))}
@@ -288,15 +288,15 @@ export default function ColaboradoresPage() {
           {/* Busca e filtros */}
           <div className="flex items-center gap-3 mb-6">
             <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
               <input value={search} onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar por nome..."
-                className="w-full bg-white/5 border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all" />
+                className="w-full bg-foreground/5 border border-border-color rounded-xl pl-9 pr-4 py-2.5 text-sm text-foreground/80 placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all" />
             </div>
             <div className="flex gap-2">
               {[{ id: "all", label: "Todos" }, ...ROLES.map((r) => ({ id: r.id, label: r.label }))].map((f) => (
                 <button key={f.id} onClick={() => setRoleFilter(f.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-medium transition-all ${roleFilter === f.id ? "bg-blue-600 text-white" : "bg-white/5 border border-white/10 text-gray-500 hover:text-gray-300"}`}>
+                  className={`px-3 py-2 rounded-xl text-xs font-medium transition-all ${roleFilter === f.id ? "bg-blue-600 text-white" : "bg-foreground/5 border border-border-color text-muted hover:text-foreground/80"}`}>
                   {f.label}
                 </button>
               ))}
@@ -306,13 +306,13 @@ export default function ColaboradoresPage() {
           {/* Lista */}
           {loading ? (
             <div className="space-y-3">
-              {[1, 2, 3].map((i) => <div key={i} className="h-16 bg-white/3 rounded-2xl animate-pulse" />)}
+              {[1, 2, 3].map((i) => <div key={i} className="h-16 bg-foreground/3 rounded-2xl animate-pulse" />)}
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
-              <Users className="w-12 h-12 text-gray-700 mb-4" />
-              <p className="text-gray-400 font-medium mb-2">Nenhum colaborador encontrado</p>
-              <p className="text-gray-600 text-sm">
+              <Users className="w-12 h-12 text-muted/60 mb-4" />
+              <p className="text-foreground/70 font-medium mb-2">Nenhum colaborador encontrado</p>
+              <p className="text-muted/80 text-sm">
                 {!orgId ? "Você ainda não está vinculado a uma organização. Execute o PASSO 6 do schema SQL." : "Compartilhe o link de convite para adicionar colaboradores."}
               </p>
             </div>

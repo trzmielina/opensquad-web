@@ -44,12 +44,12 @@ function ClientCard({ client, onClick }: { client: Client; onClick: () => void }
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -2 }}
       onClick={onClick}
-      className="bg-white/3 border border-white/5 rounded-2xl p-5 cursor-pointer hover:border-white/10 hover:bg-white/5 transition-all duration-200 group"
+      className="bg-card border border-border-color rounded-2xl p-5 cursor-pointer hover:border-primary/20 hover:bg-foreground/5 transition-all duration-200 group"
     >
       <div className="flex items-start gap-4 mb-4">
         {/* Logo / Avatar */}
         <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0 shadow-lg"
+          className="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 shadow-lg"
           style={{ backgroundColor: bgColor + "33", border: `1px solid ${bgColor}44` }}
         >
           <span style={{ color: bgColor }}>{initials}</span>
@@ -57,12 +57,12 @@ function ClientCard({ client, onClick }: { client: Client; onClick: () => void }
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-semibold text-white truncate group-hover:text-blue-300 transition-colors">
+            <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
               {client.name}
             </h3>
           </div>
           {client.industry && (
-            <p className="text-xs text-gray-500 flex items-center gap-1">
+            <p className="text-xs text-muted flex items-center gap-1">
               <Building2 className="w-3 h-3" />
               {client.industry}
             </p>
@@ -77,17 +77,17 @@ function ClientCard({ client, onClick }: { client: Client; onClick: () => void }
       </div>
 
       {client.website && (
-        <p className="text-xs text-gray-600 flex items-center gap-1.5 mb-4 truncate">
+        <p className="text-xs text-muted/80 flex items-center gap-1.5 mb-4 truncate">
           <Globe className="w-3 h-3 shrink-0" />
           {client.website.replace(/^https?:\/\//, "")}
         </p>
       )}
 
-      <div className="flex items-center justify-between pt-3 border-t border-white/5">
-        <span className="text-xs text-gray-600">
+      <div className="flex items-center justify-between pt-3 border-t border-border-color">
+        <span className="text-xs text-muted/80">
           {new Date(client.created_at).toLocaleDateString("pt-BR")}
         </span>
-        <span className="text-xs text-blue-400 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="text-xs text-primary flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           Ver detalhes <ChevronRight className="w-3 h-3" />
         </span>
       </div>
@@ -149,9 +149,9 @@ function NewClientModal({ onClose, onCreated }: { onClose: () => void; onCreated
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="bg-[#0f0f0f] border border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl"
+        className="bg-card border border-border-color rounded-2xl p-6 w-full max-w-md shadow-2xl"
       >
-        <h2 className="text-lg font-semibold text-white mb-5">Novo Cliente</h2>
+        <h2 className="text-lg font-semibold text-foreground mb-5">Novo Cliente</h2>
 
         {error && (
           <div className="mb-4 px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm">
@@ -161,49 +161,49 @@ function NewClientModal({ onClose, onCreated }: { onClose: () => void; onCreated
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-gray-400 block mb-1.5">Nome *</label>
+            <label className="text-xs font-medium text-foreground/80 block mb-1.5">Nome *</label>
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Ex: Empresa ABC"
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/30 transition-all"
+              className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-3 text-sm text-foreground placeholder-muted/40 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all"
               required
             />
           </div>
 
           <div>
-            <label className="text-xs font-medium text-gray-400 block mb-1.5">Website</label>
+            <label className="text-xs font-medium text-foreground/80 block mb-1.5">Website</label>
             <input
               value={form.website}
               onChange={(e) => setForm({ ...form, website: e.target.value })}
               placeholder="https://empresa.com.br"
               type="url"
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/30 transition-all"
+              className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-3 text-sm text-foreground placeholder-muted/40 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all"
             />
           </div>
 
           <div>
-            <label className="text-xs font-medium text-gray-400 block mb-1.5">Segmento</label>
+            <label className="text-xs font-medium text-foreground/80 block mb-1.5">Segmento</label>
             <select
               value={form.industry}
               onChange={(e) => setForm({ ...form, industry: e.target.value })}
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500/50 transition-all"
+              className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-all"
             >
-              <option value="">Selecionar segmento</option>
-              {INDUSTRIES.map((ind) => <option key={ind} value={ind}>{ind}</option>)}
+              <option value="" className="bg-card text-foreground">Selecionar segmento</option>
+              {INDUSTRIES.map((ind) => <option key={ind} value={ind} className="bg-card text-foreground">{ind}</option>)}
             </select>
           </div>
 
           <div>
-            <label className="text-xs font-medium text-gray-400 block mb-1.5">Cor Principal</label>
+            <label className="text-xs font-medium text-foreground/80 block mb-1.5">Cor Principal</label>
             <div className="flex items-center gap-3">
               <input
                 type="color"
                 value={form.primary_color}
                 onChange={(e) => setForm({ ...form, primary_color: e.target.value })}
-                className="w-10 h-10 rounded-lg border border-white/10 bg-transparent cursor-pointer"
+                className="w-10 h-10 rounded-lg border border-border-color bg-transparent cursor-pointer"
               />
-              <span className="text-sm text-gray-400 font-mono">{form.primary_color}</span>
+              <span className="text-sm text-muted font-mono">{form.primary_color}</span>
             </div>
           </div>
 
@@ -211,14 +211,14 @@ function NewClientModal({ onClose, onCreated }: { onClose: () => void; onCreated
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-3 border border-white/10 text-gray-400 hover:text-white rounded-xl text-sm transition-colors"
+              className="flex-1 px-4 py-3 border border-border-color text-muted hover:text-foreground rounded-xl text-sm transition-colors"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading || !form.name}
-              className="flex-1 px-4 py-3 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-3 bg-primary hover:bg-primary/95 text-white font-medium rounded-xl text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
             >
               {loading ? "Criando..." : "Criar Cliente"}
             </button>
@@ -342,7 +342,7 @@ export default function ClientesPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#050505] overflow-hidden">
+    <div className="flex h-screen bg-background text-foreground overflow-hidden">
       <GHSidebar user={user} onLogout={handleLogout} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -356,25 +356,25 @@ export default function ClientesPage() {
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="h-40 bg-white/3 border border-white/5 rounded-2xl animate-pulse" />
+                <div key={i} className="h-40 bg-card border border-border-color rounded-2xl animate-pulse" />
               ))}
             </div>
           ) : !userOrgId ? (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="w-full max-w-md bg-white/3 border border-white/5 rounded-2xl p-8 backdrop-blur-md shadow-2xl relative overflow-hidden"
+              className="w-full max-w-md bg-card border border-border-color rounded-2xl p-8 backdrop-blur-md shadow-2xl relative overflow-hidden"
             >
               {/* Efeitos visuais de fundo sutil */}
-              <div className="absolute -top-24 -right-24 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl" />
+              <div className="absolute -top-24 -right-24 w-48 h-48 bg-primary/10 rounded-full blur-3xl" />
               <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl" />
 
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-6">
-                <Building2 className="w-6 h-6 text-blue-400 animate-pulse" />
+              <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-6">
+                <Building2 className="w-6 h-6 text-primary animate-pulse" />
               </div>
 
-              <h2 className="text-xl font-bold text-white mb-2">Configure sua Organização</h2>
-              <p className="text-sm text-gray-500 mb-6 leading-relaxed">
+              <h2 className="text-xl font-bold text-foreground mb-2">Configure sua Organização</h2>
+              <p className="text-sm text-muted mb-6 leading-relaxed">
                 Para gerenciar seus clientes, squads e agentes, você precisa criar uma organização para a sua agência ou empresa.
               </p>
 
@@ -386,12 +386,12 @@ export default function ClientesPage() {
 
               <form onSubmit={handleCreateOrganization} className="space-y-4">
                 <div>
-                  <label className="text-xs font-medium text-gray-400 block mb-1.5">Nome da Organização *</label>
+                  <label className="text-xs font-medium text-foreground/80 block mb-1.5">Nome da Organização *</label>
                   <input
                     value={orgName}
                     onChange={(e) => setOrgName(e.target.value)}
                     placeholder="Ex: GH Agência, Minha Empresa"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/30 transition-all"
+                    className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-3 text-sm text-foreground placeholder-muted/40 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all"
                     required
                   />
                 </div>
@@ -399,7 +399,7 @@ export default function ClientesPage() {
                 <button
                   type="submit"
                   disabled={orgLoading || !orgName.trim()}
-                  className="w-full px-4 py-3 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed group"
+                  className="w-full px-4 py-3 bg-primary hover:bg-primary/95 text-white font-medium rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed group"
                 >
                   {orgLoading ? "Configurando..." : (
                     <>
@@ -415,25 +415,25 @@ export default function ClientesPage() {
               <div className="flex items-center gap-4 mb-6">
                 {/* Busca */}
                 <div className="relative flex-1 max-w-sm">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
                   <input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Buscar cliente..."
-                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all"
+                    className="w-full bg-foreground/5 border border-border-color rounded-xl pl-9 pr-4 py-2.5 text-sm text-foreground/80 placeholder-muted/40 focus:outline-none focus:border-primary/50 transition-all"
                   />
                 </div>
 
                 {/* Status tabs */}
-                <div className="flex items-center gap-1 bg-white/3 border border-white/5 rounded-xl p-1">
+                <div className="flex items-center gap-1 bg-foreground/3 border border-border-color rounded-xl p-1">
                   {(["all", "active", "paused", "archived"] as const).map((s) => (
                     <button
                       key={s}
                       onClick={() => setFilterStatus(s)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                         filterStatus === s
-                          ? "bg-blue-600 text-white"
-                          : "text-gray-500 hover:text-gray-300"
+                          ? "bg-primary text-white shadow-sm"
+                          : "text-muted hover:text-foreground"
                       }`}
                     >
                       {s === "all" ? "Todos" : STATUS_CONFIG[s].label} ({counts[s]})
@@ -444,19 +444,19 @@ export default function ClientesPage() {
 
               {filtered.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-24 text-center">
-                  <div className="w-20 h-20 rounded-2xl bg-white/3 border border-white/5 flex items-center justify-center mb-4">
-                    <Briefcase className="w-8 h-8 text-gray-700" />
+                  <div className="w-20 h-20 rounded-2xl bg-card border border-border-color flex items-center justify-center mb-4">
+                    <Briefcase className="w-8 h-8 text-muted/40" />
                   </div>
-                  <h3 className="text-gray-400 font-medium mb-2">
+                  <h3 className="text-foreground/80 font-medium mb-2">
                     {search ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}
                   </h3>
-                  <p className="text-gray-600 text-sm mb-6">
+                  <p className="text-muted text-sm mb-6">
                     {search ? "Tente outros termos de busca" : "Adicione o primeiro cliente da GH"}
                   </p>
                   {!search && (
                     <button
                       onClick={() => setShowModal(true)}
-                      className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition-colors"
+                      className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/95 text-white text-sm font-medium rounded-xl transition-colors shadow-lg"
                     >
                       <Plus className="w-4 h-4" /> Adicionar Cliente
                     </button>
