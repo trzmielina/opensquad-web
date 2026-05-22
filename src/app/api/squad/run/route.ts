@@ -103,10 +103,11 @@ Squad em execução: ${squadName || "GH Squads Motor Principal"}`;
       tools: {
         gerar_imagem: tool({
           description: "Use esta ferramenta APENAS quando o usuário pedir explicitamente para CRIAR, GERAR ou DESENHAR uma imagem. Esta ferramenta acessa o motor Nano Banana (DALL-E 3) e retorna a URL da imagem gerada. Você deve então exibir a imagem para o usuário usando markdown: ![Descrição](url_retornada).",
-          parameters: z.object({
-            prompt: z.string().describe("Um prompt detalhado e descritivo em inglês para a geração da imagem."),
+          parameters: require("zod").z.object({
+            prompt: require("zod").z.string().describe("Um prompt detalhado e descritivo em inglês para a geração da imagem."),
           }),
-          execute: async (args: { prompt: string }) => {
+          // @ts-ignore
+          execute: async ({ prompt }) => {
             try {
               const res = await fetch("https://api.openai.com/v1/images/generations", {
                 method: "POST",
@@ -139,6 +140,7 @@ Squad em execução: ${squadName || "GH Squads Motor Principal"}`;
             endDate: require("zod").z.string().describe("Data final no formato YYYY-MM-DD ou 'today'."),
             metrics: require("zod").z.array(require("zod").z.string()).describe("Lista de métricas (ex: 'sessions', 'activeUsers', 'screenPageViews')."),
           }),
+          // @ts-ignore
           execute: async ({ propertyId, startDate, endDate, metrics }: { propertyId: string, startDate: string, endDate: string, metrics: string[] }) => {
             try {
               if (!process.env.GOOGLE_CLIENT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY) {
@@ -179,6 +181,7 @@ Squad em execução: ${squadName || "GH Squads Motor Principal"}`;
             dimensions: require("zod").z.array(require("zod").z.string()).describe("Dimensões como 'query', 'page', 'country', 'device', 'date'."),
             rowLimit: require("zod").z.number().default(10).describe("Número máximo de linhas para retornar."),
           }),
+          // @ts-ignore
           execute: async ({ siteUrl, startDate, endDate, dimensions, rowLimit }: { siteUrl: string, startDate: string, endDate: string, dimensions: string[], rowLimit: number }) => {
             try {
               if (!process.env.GOOGLE_CLIENT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY) {

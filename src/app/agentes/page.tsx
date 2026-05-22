@@ -43,6 +43,7 @@ interface Agent {
   system_prompt: string;
   is_active: boolean;
   created_at: string;
+  skills: string[];
 }
 
 interface AgentFormData {
@@ -51,6 +52,7 @@ interface AgentFormData {
   specialty: string;
   system_prompt: string;
   is_active: boolean;
+  skills: string[];
 }
 
 const DEFAULT_FORM: AgentFormData = {
@@ -59,7 +61,14 @@ const DEFAULT_FORM: AgentFormData = {
   specialty: "geral",
   system_prompt: "",
   is_active: true,
+  skills: [],
 };
+
+const AVAILABLE_SKILLS = [
+  { id: "gerar_imagem", label: "Gerar Imagem (DALL-E 3)", icon: "🎨", desc: "Permite que o agente crie imagens" },
+  { id: "pesquisa_web", label: "Pesquisa Web", icon: "🌐", desc: "Buscar informações atualizadas na internet" },
+  { id: "google_analytics", label: "Google Analytics", icon: "📈", desc: "Acesso a métricas e dados de tráfego" },
+];
 
 const PROMPT_TEMPLATES: Record<string, string> = {
   redator: `Você é um redator criativo especialista em criação de conteúdo editorial. Sua missão:
@@ -162,10 +171,20 @@ function AgentCard({ agent, onEdit, onDelete, onToggle }: {
         </div>
       </div>
 
-      {/* Specialty badge */}
-      <span className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border ${colorClass} mb-3`}>
-        {spec?.label || agent.specialty}
-      </span>
+      {/* Specialty and Skills badges */}
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <span className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border ${colorClass}`}>
+          {spec?.label || agent.specialty}
+        </span>
+        {agent.skills?.map(skillId => {
+          const s = AVAILABLE_SKILLS.find(x => x.id === skillId);
+          return s ? (
+            <span key={skillId} className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border border-foreground/10 text-muted/80 bg-foreground/5" title={s.desc}>
+              {s.icon} {s.label}
+            </span>
+          ) : null;
+        })}
+      </div>
 
       {/* System prompt preview */}
       <p className="text-xs text-muted leading-relaxed line-clamp-3">
@@ -194,8 +213,15 @@ function AgentModal({ agent, orgId, onClose, onSaved }: {
 }) {
   const supabase = createClient();
   const [form, setForm] = useState<AgentFormData>(
-    agent ? { name: agent.name, role: agent.role, specialty: agent.specialty, system_prompt: agent.system_prompt, is_active: agent.is_active }
-          : { ...DEFAULT_FORM }
+    agent ? { 
+        name: agent.name, 
+        role: agent.role, 
+        specialty: agent.specialty, 
+        system_prompt: agent.system_prompt, 
+        is_active: agent.is_active, 
+        skills: agent.skills || [] 
+      }
+      : { ...DEFAULT_FORM }
   );
   const [loading, setLoading] = useState(false);
 
@@ -205,6 +231,13 @@ function AgentModal({ agent, orgId, onClose, onSaved }: {
       specialty,
       system_prompt: f.system_prompt || PROMPT_TEMPLATES[specialty] || "",
     }));
+  };
+
+  const toggleSkill = (skillId: string) => {
+    setForm(f => {
+      if (f.skills.includes(skillId)) return { ...f, skills: f.skills.filter(id => id !== skillId) };
+      return { ...f, skills: [...f.skills, skillId] };
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -218,13 +251,14 @@ function AgentModal({ agent, orgId, onClose, onSaved }: {
       await supabase.from("agents").update({
         name: form.name, role: form.role, specialty: form.specialty,
         system_prompt: form.system_prompt, is_active: form.is_active,
+        skills: form.skills,
         updated_at: new Date().toISOString(),
       }).eq("id", agent.id);
     } else {
       await supabase.from("agents").insert({
         org_id: orgId, name: form.name, role: form.role,
         specialty: form.specialty, system_prompt: form.system_prompt,
-        is_active: form.is_active, created_by: user?.id,
+        is_active: form.is_active, skills: form.skills, created_by: user?.id,
       });
     }
 
@@ -296,16 +330,45 @@ function AgentModal({ agent, orgId, onClose, onSaved }: {
               <span className="text-xs text-muted/80">{form.system_prompt.length} caracteres</span>
             </div>
             <textarea value={form.system_prompt} onChange={(e) => setForm({ ...form, system_prompt: e.target.value })}
-              rows={10}
+              rows={8}
               placeholder="Descreva detalhadamente como este agente deve se comportar, quais são seus objetivos, estilo de resposta e limitações..."
-              className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-3 text-sm text-foreground placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all resize-none leading-relaxed font-mono" required />
-            {PROMPT_TEMPLATES[form.specialty] && (
+              className="w-full bg-foreground/5 border border-border-color rounded-xl px-4 py-3 text-sm text-foreground font-mono placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-all resize-none" required />
+          </div>
+
+          {/* Skills / Ferramentas */}
+          <div>
+            <label className="text-xs font-medium text-foreground/70 block mb-2">Skills / Ferramentas</label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {AVAILABLE_SKILLS.map((skill) => {
+                const isSelected = form.skills.includes(skill.id);
+                return (
+                  <button
+                    key={skill.id}
+                    type="button"
+                    onClick={() => toggleSkill(skill.id)}
+                    className={`flex items-start gap-3 p-3 rounded-xl border text-left transition-all ${
+                      isSelected ? "bg-blue-500/10 border-blue-500/30 text-blue-400" : "bg-foreground/5 border-border-color text-foreground hover:border-muted/30"
+                    }`}
+                  >
+                    <div className="text-xl leading-none">{skill.icon}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium">{skill.label}</div>
+                      <div className={`text-[10px] mt-0.5 ${isSelected ? "text-blue-400/80" : "text-muted"}`}>{skill.desc}</div>
+                    </div>
+                    {isSelected && <Check className="w-4 h-4 mt-0.5 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[10px] text-muted mt-1.5">Estas ferramentas ficarão disponíveis para o LLM caso o agente precise usá-las durante o pipeline do Squad.</p>
+          </div>
+
+          {/* Rodapé e Toggle Ativo */} {PROMPT_TEMPLATES[form.specialty] && (
               <button type="button" onClick={() => setForm({ ...form, system_prompt: PROMPT_TEMPLATES[form.specialty] })}
                 className="mt-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors">
                 ↺ Usar template de {spec?.label}
               </button>
             )}
-          </div>
 
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setForm({ ...form, is_active: !form.is_active })}
@@ -351,7 +414,7 @@ export default function AgentesPage() {
 
     const [profileRes, agentsRes] = await Promise.all([
       supabase.from("profiles").select("full_name, role, org_id").eq("id", authUser.id).single(),
-      supabase.from("agents").select("*").order("created_at", { ascending: false }),
+      supabase.from("agents").select("id, name, role, specialty, system_prompt, is_active, skills, created_at").order("created_at", { ascending: false })
     ]);
 
     if (profileRes.data) {
